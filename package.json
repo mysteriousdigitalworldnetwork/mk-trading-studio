@@ -1,0 +1,14 @@
+{
+  "name": "apex-quantum-studio",
+  "version": "2.0.0",
+  "description": "Apex Quantum Studio - Unified AI Trading Workspace & Isolated Admin Control Panel",
+  "type": "module",
+  "main": "server.mjs",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs"
+  }
+}

@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#05080f">
+  <title>ADMIN PANEL · APEX QUANTUM STUDIO</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f5b942'/%3E%3Cstop offset='100%25' stop-color='%2300e5a3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070b14'/%3E%3Crect x='2.5' y='2.5' width='59' height='59' rx='14' fill='none' stroke='url(%23g)' stroke-width='2.5'/%3E%3Cpath d='M16 42L26 22l8 12 14-18' fill='none' stroke='url(%23g)' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap">
+  <style>
+    :root {
+      --bg: #05080f;
+      --bg-card: rgba(13, 21, 36, 0.84);
+      --bg-input: rgba(7, 11, 20, 0.9);
+      --line: rgba(148, 163, 184, 0.14);
+      --line-strong: rgba(148, 163, 184, 0.28);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --gold: #f5b942;
+      --emerald: #00e5a3;
+      --cyan: #38bdf8;
+      --danger: #ff4d6d;
+      --bkash: #e2136e;
+      --nagad: #f7941d;
+      --radius: 18px;
+      --shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); }
+    body {
+      font: 14.5px/1.55 "Hind Siliguri", "Inter", system-ui, sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+    #adminBg {
+      position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+    }
+    .bg-vignette {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background:
+        radial-gradient(900px 480px at 15% -10%, rgba(245, 185, 66, 0.11), transparent 60%),
+        radial-gradient(850px 440px at 95% 0%, rgba(0, 229, 163, 0.1), transparent 60%),
+        linear-gradient(180deg, rgba(5, 8, 15, 0.45) 0%, rgba(5, 8, 15, 0.78) 100%);
+    }
+    .app-layer { position: relative; z-index: 2; min-height: 100vh; }
+    .hidden { display: none !important; }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+
+    .glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 15px; border-radius: 11px; border: 1px solid var(--line-strong);
+      background: rgba(20, 31, 52, 0.85); color: var(--text); font-weight: 700; cursor: pointer;
+      text-decoration: none; transition: border-color .15s ease, transform .15s ease;
+    }
+    .btn:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .btn.gold { background: linear-gradient(135deg, #f5b942, #e08d1f); color: #090d16; border-color: rgba(245, 185, 66, 0.65); font-weight: 800; }
+    .btn.ok { background: rgba(0, 229, 163, 0.14); border-color: rgba(0, 229, 163, 0.45); color: #9cf8df; }
+    .btn.danger { background: rgba(255, 77, 109, 0.14); border-color: rgba(255, 77, 109, 0.45); color: #ffa3b2; }
+    .btn.sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+    .btn.full { width: 100%; }
+
+    .input {
+      width: 100%; padding: 10px 13px; border-radius: 11px;
+      border: 1px solid var(--line); background: var(--bg-input); color: var(--text); outline: none;
+    }
+    .input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245, 185, 66, 0.15); }
+    select.input option { background: #0a101d; color: var(--text); }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+
+    .alert { padding: 10px 13px; border-radius: 11px; font-size: 13px; margin-bottom: 12px; border: 1px solid transparent; }
+    .alert.err { background: rgba(255, 77, 109, 0.12); border-color: rgba(255, 77, 109, 0.42); color: #ffb3bd; }
+    .alert.ok { background: rgba(0, 229, 163, 0.12); border-color: rgba(0, 229, 163, 0.4); color: #a7f8e0; }
+
+    .brand-logo { width: 42px; height: 42px; flex-shrink: 0; }
+    .auth-shell { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+    .auth-box { width: 100%; max-width: 450px; padding: 28px; }
+
+    .wrap { max-width: 1260px; margin: 0 auto; padding: 18px 18px 54px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      padding: 14px 20px; margin-bottom: 16px;
+    }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat { padding: 15px 18px; }
+    .stat span { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .07em; }
+    .stat b { display: block; font-size: 24px; margin-top: 4px; }
+
+    .navtabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; padding: 7px; overflow-x: auto;
+    }
+    .navtabs button {
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      padding: 9px 15px; border-radius: 11px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+    }
+    .navtabs button.active {
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.18), rgba(0, 229, 163, 0.12));
+      border-color: rgba(245, 185, 66, 0.48); color: #fff;
+    }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(245, 185, 66, 0.22); color: var(--gold); }
+
+    .card { padding: 22px; margin-bottom: 16px; }
+    .card h2 { margin: 0 0 12px; font-size: 18px; }
+
+    .pill {
+      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--line-strong); color: var(--muted);
+    }
+    .pill.ok { color: var(--emerald); border-color: rgba(0, 229, 163, 0.45); background: rgba(0, 229, 163, 0.09); }
+    .pill.warn { color: var(--gold); border-color: rgba(245, 185, 66, 0.45); background: rgba(245, 185, 66, 0.09); }
+    .pill.bad { color: var(--danger); border-color: rgba(255, 77, 109, 0.45); background: rgba(255, 77, 109, 0.12); }
+    .pill.bkash { color: #ff7ab8; border-color: rgba(226, 19, 110, 0.55); background: rgba(226, 19, 110, 0.16); }
+    .pill.nagad { color: #ffb561; border-color: rgba(247, 148, 29, 0.55); background: rgba(247, 148, 29, 0.16); }
+
+    .grid-cards { display: grid; gap: 12px; }
+    .row-card {
+      padding: 15px 17px; border-radius: 14px; border: 1px solid var(--line); background: rgba(8, 13, 24, 0.82);
+      display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;
+    }
+    .row-meta { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .pay-card-box {
+      padding: 16px; border-radius: 14px; border: 1px solid var(--line-strong);
+      background: rgba(8, 13, 24, 0.85);
+    }
+    .pay-card-box.bkash { border-color: rgba(226, 19, 110, 0.45); }
+    .pay-card-box.nagad { border-color: rgba(247, 148, 29, 0.45); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line-strong);
+      background: rgba(8, 13, 24, 0.9); cursor: pointer; font-size: 12px; font-weight: 700;
+    }
+    .chip:hover { border-color: var(--gold); color: var(--gold); }
+
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(3, 6, 12, 0.78); backdrop-filter: blur(8px);
+      display: grid; place-items: center; padding: 16px; z-index: 50;
+    }
+    .modal-box { width: 100%; max-width: 500px; max-height: 92vh; overflow: auto; padding: 22px; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+
+    @media (max-width: 820px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="adminBg" aria-hidden="true"></canvas>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <div class="app-layer">
+    <!-- ADMIN SETUP / LOGIN -->
+    <section id="authGate" class="auth-shell hidden">
+      <div class="auth-box glass">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+          <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="admG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f5b942"/>
+                <stop offset="100%" stop-color="#00e5a3"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="60" height="60" rx="16" fill="#070c17" stroke="url(#admG)" stroke-width="2.5"/>
+            <path d="M16 44L27 22l9 13 13-18" fill="none" stroke="url(#admG)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="49" cy="17" r="3" fill="#f5b942"/>
+          </svg>
+          <div>
+            <b style="font-size:17px;letter-spacing:.04em;">ADMIN CONTROL PANEL</b>
+            <div style="font-size:12px;color:var(--muted);">Isolated Management · Apex Quantum Studio</div>
+          </div>
+        </div>
+
+        <div id="adminAuthAlert" class="alert hidden"></div>
+
+        <form id="setupForm" class="hidden">
+          <div class="alert ok">প্রথমবার সেটআপ: আপনার অ্যাডমিন ইউজারনেম এবং শক্তিশালী পাসওয়ার্ড তৈরি করুন।</div>
+          <div class="field">
+            <label for="sUser">অ্যাডমিন ইউজারনেম</label>
+            <input class="input" id="sUser" type="text" placeholder="admin" required>
+          </div>
+          <div class="field">
+            <label for="sPass">অ্যাডমিন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+            <input class="input" id="sPass" type="password" placeholder="••••••••" required>
+          </div>
+          <button class="btn gold full" type="submit">অ্যাডমিন অ্যাকাউন্ট তৈরি করুন</button>
+        </form>
+
+        <form id="loginForm" class="hidden">
+          <div class="field">
+            <label for="aUser">অ্যাডমিন ইউজারনেম</label>
+            <input class="input" id="aUser" type="text" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="aPass">অ্যাডমিন পাসওয়ার্ড</label>
+            <input class="input" id="aPass" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="btn gold full" type="submit">অ্যাডমিন লগইন</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- MAIN ADMIN DASHBOARD -->
+    <section id="adminApp" class="wrap hidden">
+      <header class="topbar glass">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="admG2" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f5b942"/>
+                <stop offset="100%" stop-color="#00e5a3"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="60" height="60" rx="16" fill="#070c17" stroke="url(#admG2)" stroke-width="2.5"/>
+            <path d="M16 44L27 22l9 13 13-18" fill="none" stroke="url(#admG2)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="49" cy="17" r="3" fill="#f5b942"/>
+          </svg>
+          <div>
+            <b style="font-size:17px;">APEX QUANTUM STUDIO · ADMIN PANEL</b>
+            <div style="font-size:12px;color:var(--muted);">
+              লগইন: <b id="adminNameLabel" style="color:var(--gold)">admin</b> · ইউজার ওয়েবসাইট: <span class="mono" id="userSiteLabel">--</span>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn sm" id="refreshBtn" type="button">↻ রিফ্রেশ</button>
+          <button class="btn danger sm" id="adminLogoutBtn" type="button">লগআউট</button>
+        </div>
+      </header>
+
+      <div class="stats">
+        <div class="stat glass"><span>PENDING ORDERS</span><b id="stPending" style="color:var(--gold)">0</b></div>
+        <div class="stat glass"><span>ACTIVE USERS NOW</span><b id="stActive" style="color:var(--emerald)">0</b></div>
+        <div class="stat glass"><span>TOTAL USERS</span><b id="stUsers">0</b></div>
+        <div class="stat glass"><span>TOTAL ORDERS</span><b id="stOrders">0</b></div>
+      </div>
+
+      <nav class="navtabs glass">
+        <button class="active" data-tab="orders" type="button">অর্ডারসমূহ <span class="badge" id="tabPendingBadge">0</span></button>
+        <button data-tab="payments" type="button">বিকাশ ও নগদ সেটিংস</button>
+        <button data-tab="users" type="button">ইউজার ও সময় নিয়ন্ত্রণ</button>
+        <button data-tab="popups" type="button">পপআপ কন্ট্রোল</button>
+        <button data-tab="plans" type="button">প্যাকেজ, দাম ও ব্র্যান্ড</button>
+        <button data-tab="modules" type="button">AI টুলস ও পাসওয়ার্ড</button>
+        <button data-tab="apis" type="button">API ম্যানেজার</button>
+        <button data-tab="security" type="button">সিকিউরিটি ও লগ</button>
+      </nav>
+
+      <div id="globalAlert" class="alert hidden"></div>
+
+      <!-- TAB 1: ORDERS -->
+      <section id="tab-orders" class="card glass">
+        <h2>ইনকামিং অর্ডার ও পেমেন্ট যাচাই</h2>
+        <div id="ordersList" class="grid-cards"></div>
+      </section>
+
+      <!-- TAB 2: BKASH & NAGAD PAYMENT SETTINGS -->
+      <section id="tab-payments" class="card glass hidden">
+        <h2>বিকাশ (bKash) ও নগদ (Nagad) নাম্বার সেটিংস</h2>
+        <p style="color:var(--muted);margin-top:0;font-size:13px;">এখানে আপনার বিকাশ ও নগদ নাম্বার লিখুন — সেভ করার সাথে সাথেই ইউজারদের অর্ডার পেজে নাম্বারগুলো দেখাবে।</p>
+
+        <div class="two-col" style="margin-bottom:14px;">
+          <div class="pay-card-box bkash">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+              <span class="pill bkash">bKash (বিকাশ)</span>
+            </div>
+            <div class="field">
+              <label for="setBkashNum">বিকাশ নাম্বার (নিজের নাম্বার দিন)</label>
+              <input class="input mono" id="setBkashNum" type="text" placeholder="যেমন: 01XXXXXXXXX">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="setBkashType">ধরন / নির্দেশনা (ঐচ্ছিক)</label>
+              <input class="input" id="setBkashType" type="text" placeholder="যেমন: Personal · Send Money">
+            </div>
+          </div>
+
+          <div class="pay-card-box nagad">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+              <span class="pill nagad">Nagad (নগদ)</span>
+            </div>
+            <div class="field">
+              <label for="setNagadNum">নগদ নাম্বার (নিজের নাম্বার দিন)</label>
+              <input class="input mono" id="setNagadNum" type="text" placeholder="যেমন: 01XXXXXXXXX">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="setNagadType">ধরন / নির্দেশনা (ঐচ্ছিক)</label>
+              <input class="input" id="setNagadType" type="text" placeholder="যেমন: Personal · Send Money">
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="setPayNote">পেমেন্ট নির্দেশনা (ইউজারদের অর্ডার বক্সে দেখাবে, ঐচ্ছিক)</label>
+          <input class="input" id="setPayNote" type="text" placeholder="যেমন: Send Money করে সঠিক TrxID ও আপনার নাম্বার দিন">
+        </div>
+
+        <button class="btn gold" id="savePaymentsBtn" type="button">বিকাশ ও নগদ সেটিংস সেভ করুন</button>
+      </section>
+
+      <!-- TAB 3: USERS -->
+      <section id="tab-users" class="card glass hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <h2 style="margin:0;">সকল ইউজার ও কাস্টম সময় কন্ট্রোল</h2>
+          <input class="input" id="userSearch" style="max-width:260px;" placeholder="ইউজারনেম বা টেলিগ্রাম খুঁজুন...">
+        </div>
+        <div id="usersList" class="grid-cards"></div>
+      </section>
+
+      <!-- TAB 3.5: POPUP CONTROL (PRE-LOGIN & POST-LOGIN) -->
+      <section id="tab-popups" class="card glass hidden">
+        <h2>লগইন পপআপ কন্ট্রোল সিস্টেম</h2>
+        <p style="color:var(--muted);margin-top:0;font-size:13px;">ওয়েবসাইটে লগইন হওয়ার সময় (Pre-Login) এবং লগইন হওয়ার পর (Post-Login) আলাদা পপআপ দেখানো ও পরিবর্তন করার সিস্টেম।</p>
+
+        <div class="two-col" style="margin-bottom:16px;">
+          <div class="pay-card-box" style="border-color:rgba(56,189,248,0.45);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+              <span class="pill" style="color:var(--cyan);border-color:rgba(56,189,248,0.45);background:rgba(56,189,248,0.12);">১. লগইন পেজ পপআপ (লগইনের আগে)</span>
+              <button class="btn sm" id="previewPrePopupBtn" type="button">👁 প্রিভিউ</button>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:12px;cursor:pointer;">
+              <input type="checkbox" id="popPreEnabled"> ওয়েবসাইট ওপেন / লগইন হওয়ার সময় এই পপআপ দেখাবে
+            </label>
+            <div class="field"><label for="popPreBadge">ব্যাজ / ট্যাগ</label><input class="input" id="popPreBadge" placeholder="যেমন: স্বাগতম · OFFICIAL NOTICE"></div>
+            <div class="field"><label for="popPreTitle">পপআপ শিরোনাম (Title)</label><input class="input" id="popPreTitle" placeholder="যেমন: APEX QUANTUM STUDIO-তে স্বাগতম"></div>
+            <div class="field"><label for="popPreBody">বিস্তারিত বার্তা (Message)</label><textarea class="input" id="popPreBody" rows="4" placeholder="লগইন করার আগে ইউজারদের দেখানোর বার্তা..."></textarea></div>
+            <div class="two-col">
+              <div class="field"><label for="popPreBtn">বন্ধ বাটনের লেখা</label><input class="input" id="popPreBtn" placeholder="বুঝেছি ও এগিয়ে যান"></div>
+              <div class="field"><label for="popPreLinkText">লিংক বাটনের লেখা (ঐচ্ছিক)</label><input class="input" id="popPreLinkText" placeholder="টেলিগ্রাম চ্যানেল"></div>
+            </div>
+            <div class="field" style="margin-bottom:0;"><label for="popPreLink">ঐচ্ছিক লিংক URL</label><input class="input" id="popPreLink" placeholder="https://t.me/..."></div>
+          </div>
+
+          <div class="pay-card-box" style="border-color:rgba(0,229,163,0.45);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+              <span class="pill ok">২. লগইন পরবর্তী পপআপ (লগইনের পরে)</span>
+              <button class="btn sm" id="previewPostPopupBtn" type="button">👁 প্রিভিউ</button>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:12px;cursor:pointer;">
+              <input type="checkbox" id="popPostEnabled"> লগইন সফল হওয়ার পরে এই পপআপ দেখাবে
+            </label>
+            <div class="field"><label for="popPostBadge">ব্যাজ / ট্যাগ</label><input class="input" id="popPostBadge" placeholder="যেমন: VIP ACCESS · নির্দেশনা"></div>
+            <div class="field"><label for="popPostTitle">পপআপ শিরোনাম (Title)</label><input class="input" id="popPostTitle" placeholder="যেমন: সফলভাবে লগইন সম্পন্ন হয়েছে!"></div>
+            <div class="field"><label for="popPostBody">বিস্তারিত বার্তা (Message)</label><textarea class="input" id="popPostBody" rows="4" placeholder="লগইন করার পর ইউজারদের দেখানোর নির্দেশনা বা অফার..."></textarea></div>
+            <div class="two-col">
+              <div class="field"><label for="popPostBtn">বন্ধ বাটনের লেখা</label><input class="input" id="popPostBtn" placeholder="শুরু করুন"></div>
+              <div class="field"><label for="popPostLinkText">লিংক বাটনের লেখা (ঐচ্ছিক)</label><input class="input" id="popPostLinkText" placeholder="সাপোর্ট টেলিগ্রাম"></div>
+            </div>
+            <div class="field" style="margin-bottom:0;"><label for="popPostLink">ঐচ্ছিক লিংক URL</label><input class="input" id="popPostLink" placeholder="https://t.me/..."></div>
+          </div>
+        </div>
+
+        <button class="btn gold" id="savePopupsBtn" type="button">✓ পপআপ সেটিংস সেভ করুন</button>
+      </section>
+
+      <!-- TAB 4: PLANS & BRAND SETTINGS -->
+      <section id="tab-plans" class="card glass hidden">
+        <h2>প্যাকেজ ও দাম (Price Editor)</h2>
+        <p style="color:var(--muted);margin-top:0;font-size:13px;">আপনার পছন্দমত দাম লিখে সেভ করুন।</p>
+        <div id="plansEditor" class="grid-cards" style="margin-bottom:16px;"></div>
+        <button class="btn gold" id="savePlansBtn" type="button">প্যাকেজ ও দাম সেভ করুন</button>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:22px 0;">
+
+        <h2>ব্র্যান্ড, টেলিগ্রাম ও নোটিশ</h2>
+        <div class="two-col">
+          <div class="field">
+            <label for="setBrand">ওয়েবসাইটের নাম (Brand Name)</label>
+            <input class="input" id="setBrand" type="text">
+          </div>
+          <div class="field">
+            <label for="setAdminTg">অ্যাডমিন টেলিগ্রাম ইউজারনেম / লিংক</label>
+            <input class="input" id="setAdminTg" type="text" placeholder="@your_admin_telegram">
+          </div>
+        </div>
+        <div class="field">
+          <label for="setPriceNote">দাম সংক্রান্ত নোট (ঐচ্ছিক)</label>
+          <input class="input" id="setPriceNote" type="text" placeholder="যেমন: বিকাশ/নগদ পেমেন্টের পর ৫ মিনিটেই এক্সেস চালু হয়">
+        </div>
+        <div class="field">
+          <label for="setNotice">হোম নোটিশ ব্যানার (সব ইউজার দেখবে, ঐচ্ছিক)</label>
+          <input class="input" id="setNotice" type="text" placeholder="জরুরি নোটিশ থাকলে লিখুন...">
+        </div>
+        <button class="btn gold" id="saveSettingsBtn" type="button">ব্র্যান্ড ও নোটিশ সেভ করুন</button>
+      </section>
+
+      <!-- TAB 5: MODULES -->
+      <section id="tab-modules" class="card glass hidden">
+        <h2>AI ইঞ্জিন, লিংক ও পাসওয়ার্ড কন্ট্রোল</h2>
+        <p style="color:var(--muted);margin-top:0;font-size:13px;">ওয়েবসাইটের বিল্ট-ইন AI (HTML) ও এমবেডেড ওয়েব AI লিংক এবং পাসওয়ার্ড এখান থেকে ম্যানেজ করুন। প্রিমিয়াম এক্সেস থাকলেই ইউজাররা এগুলো দেখতে ও চালাতে পারবে।</p>
+        <div id="modulesEditor" class="grid-cards" style="margin-bottom:16px;"></div>
+        <button class="btn gold" id="saveModulesBtn" type="button">✓ সব AI মডিউল সেভ করুন</button>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:22px 0;">
+
+        <h2>+ নতুন AI ওয়েবসাইট / বট লিংক যোগ করুন</h2>
+        <div class="two-col">
+          <div class="field"><label for="newModName">AI টুলের নাম</label><input class="input" id="newModName" placeholder="যেমন: VIP Quotex Bot"></div>
+          <div class="field"><label for="newModUrl">ওয়েবসাইট লিংক (https://...)</label><input class="input" id="newModUrl" placeholder="https://example.com"></div>
+          <div class="field"><label for="newModPwd">অ্যাক্সেস পাসওয়ার্ড (ঐচ্ছিক)</label><input class="input" id="newModPwd" placeholder="থাকলে লিখুন"></div>
+          <div class="field"><label for="newModSub">ছোট বিবরণ (Subtitle)</label><input class="input" id="newModSub" placeholder="Live AI Signal Engine"></div>
+        </div>
+        <div class="field"><label for="newModHint">ব্যবহার নির্দেশনা (Hint)</label><input class="input" id="newModHint" placeholder="ওয়েবসাইটের ভেতরেই প্লে করুন..."></div>
+        <button class="btn ok" id="addModuleBtn" type="button">+ নতুন AI লিংক যুক্ত করুন</button>
+      </section>
+
+      <!-- TAB 5.5: API MANAGER -->
+      <section id="tab-apis" class="card glass hidden">
+        <h2>সিস্টেম API ও কাস্টম API ম্যানেজার</h2>
+        <p style="color:var(--muted);margin-top:0;font-size:13px;">এখান থেকে টেলিগ্রাম/সিগন্যাল API-এর বেস লিংক পরিবর্তন করতে পারবেন এবং প্রয়োজন অনুযায়ী যত খুশি নতুন API যোগ, এডিট বা বন্ধ করতে পারবেন।</p>
+
+        <div class="pay-card-box" style="border-color:rgba(56,189,248,0.45);margin-bottom:18px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+            <span class="pill" style="color:var(--cyan);border-color:rgba(56,189,248,0.45);background:rgba(56,189,248,0.12);">বিল্ট-ইন API এন্ডপয়েন্ট (Editable)</span>
+          </div>
+          <div class="field">
+            <label for="apiTgBase">Telegram Bot API Base URL (ডিফল্ট: https://api.telegram.org)</label>
+            <input class="input mono" id="apiTgBase" type="text" placeholder="https://api.telegram.org">
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label for="apiSignalUrl">এক্সটার্নাল Signal / Market API URL (ঐচ্ছিক)</label>
+              <input class="input mono" id="apiSignalUrl" type="text" placeholder="https://your-signal-api.com/v1/signals">
+            </div>
+            <div class="field">
+              <label for="apiSignalKey">Signal API Key / Secret (ঐচ্ছিক)</label>
+              <input class="input mono" id="apiSignalKey" type="text" placeholder="Bearer / API Key">
+            </div>
+          </div>
+          <button class="btn gold" id="saveSystemApisBtn" type="button">✓ সিস্টেম API সেটিংস সেভ করুন</button>
+        </div>
+
+        <h2 style="margin-top:6px;">যুক্ত করা API সমূহ (Edit / Delete)</h2>
+        <div id="customApisList" class="grid-cards" style="margin-bottom:20px;"></div>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:20px 0;">
+
+        <h2>+ নতুন API যোগ করুন</h2>
+        <div class="two-col">
+          <div class="field"><label for="newApiName">API-এর নাম</label><input class="input" id="newApiName" placeholder="যেমন: Quotex Live Feed API"></div>
+          <div class="field"><label for="newApiMethod">ধরন / Method</label>
+            <select class="input" id="newApiMethod">
+              <option value="GET">GET (REST API)</option>
+              <option value="POST">POST (REST / Signal API)</option>
+              <option value="EMBED">EMBED (Web AI / Widget Link)</option>
+              <option value="WEBHOOK">WEBHOOK</option>
+            </select>
+          </div>
+          <div class="field"><label for="newApiUrl">API / লিংক URL (https://...)</label><input class="input mono" id="newApiUrl" placeholder="https://api.example.com/v1/signal"></div>
+          <div class="field"><label for="newApiKey">API Key / Token / Password (ঐচ্ছিক)</label><input class="input mono" id="newApiKey" placeholder="থাকলে লিখুন"></div>
+        </div>
+        <div class="field"><label for="newApiDesc">বিবরণ / ব্যবহার নোট (ঐচ্ছিক)</label><input class="input" id="newApiDesc" placeholder="এই API-এর কাজ সম্পর্কে সংক্ষিপ্ত নোট..."></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:14px;cursor:pointer;">
+          <input type="checkbox" id="newApiShowStudio" checked> প্রিমিয়াম এক্সেস চালু থাকলে ইউজারদের স্টুডিওতে এই API দেখাবে
+        </label>
+        <button class="btn ok" id="addCustomApiBtn" type="button">+ নতুন API যোগ করুন</button>
+      </section>
+
+      <!-- TAB 6: SECURITY -->
+      <section id="tab-security" class="card glass hidden">
+        <h2>অ্যাডমিন পাসওয়ার্ড পরিবর্তন</h2>
+        <form id="changePwForm" style="max-width:420px;margin-bottom:24px;">
+          <div class="field">
+            <label for="curAdminPw">বর্তমান পাসওয়ার্ড</label>
+            <input class="input" id="curAdminPw" type="password" required>
+          </div>
+          <div class="field">
+            <label for="newAdminPw">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+            <input class="input" id="newAdminPw" type="password" required>
+          </div>
+          <button class="btn gold" type="submit">পাসওয়ার্ড আপডেট করুন</button>
+        </form>
+
+        <h2>সিকিউরিটি ও অ্যাক্টিভিটি লগ</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>সময়</th><th>Actor</th><th>Action</th><th>Details</th><th>IP</th></tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <!-- GRANT / APPROVE MODAL -->
+  <div id="grantModal" class="modal-mask hidden">
+    <div class="modal-box glass">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:18px;" id="grantModalTitle">এক্সেস সময় নির্ধারণ করুন</h2>
+        <button class="btn sm" id="closeGrantBtn" type="button">✕</button>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin-top:0;" id="grantModalSub"></p>
+
+      <label style="display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">দ্রুত সময় সিলেক্ট করুন</label>
+      <div class="chips" id="presetChips">
+        <button class="chip" type="button" data-val="1" data-unit="minutes">১ মিনিট</button>
+        <button class="chip" type="button" data-val="5" data-unit="minutes">৫ মিনিট</button>
+        <button class="chip" type="button" data-val="15" data-unit="minutes">১৫ মিনিট</button>
+        <button class="chip" type="button" data-val="1" data-unit="hours">১ ঘণ্টা</button>
+        <button class="chip" type="button" data-val="1" data-unit="days">১ দিন</button>
+        <button class="chip" type="button" data-val="10" data-unit="days">১০ দিন</button>
+        <button class="chip" type="button" data-val="30" data-unit="days">১ মাস (৩০ দিন)</button>
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label for="gVal">সময় (সংখ্যা)</label>
+          <input class="input" id="gVal" type="number" min="1" step="any" value="10">
+        </div>
+        <div class="field">
+          <label for="gUnit">একক (Unit)</label>
+          <select class="input" id="gUnit">
+            <option value="minutes">মিনিট (Minutes)</option>
+            <option value="hours">ঘণ্টা (Hours)</option>
+            <option value="days">দিন (Days)</option>
+            <option value="seconds">সেকেন্ড (Seconds)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="gMode">সময় প্রয়োগের ধরন</label>
+        <select class="input" id="gMode">
+          <option value="from_now">এখন থেকে নতুন সময় শুরু করুন</option>
+          <option value="add_existing">আগের বাকি সময়ের সাথে যোগ করুন</option>
+        </select>
+      </div>
+
+      <div class="field" id="gNoteWrap">
+        <label for="gNote">অ্যাডমিন নোট (ইউজার দেখবে, ঐচ্ছিক)</label>
+        <input class="input" id="gNote" type="text" placeholder="যেমন: পেমেন্ট যাচাই সম্পন্ন, এক্সেস চালু হয়েছে">
+      </div>
+
+      <button class="btn gold full" id="confirmGrantBtn" type="button">অনুমোদন ও সময় চালু করুন ✓</button>
+    </div>
+  </div>
+
+  <!-- POPUP PREVIEW MODAL -->
+  <div id="popupPreviewModal" class="modal-mask hidden">
+    <div class="modal-box glass" style="text-align:center;">
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="btn sm" id="closePopupPreviewBtn" type="button">✕</button>
+      </div>
+      <div id="previewBadge" class="pill ok" style="margin-bottom:10px;">NOTICE</div>
+      <h2 id="previewTitle" style="margin:0 0 10px;font-size:22px;">Title</h2>
+      <div id="previewBody" style="color:var(--muted);white-space:pre-line;font-size:14px;margin-bottom:18px;"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <a id="previewLinkBtn" class="btn hidden" target="_blank" rel="noopener">Link</a>
+        <button id="previewMainBtn" class="btn gold" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const $ = (s) => document.querySelector(s);
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+      // Subtle matching animated candlestick backdrop
+      (function initBg() {
+        const canvas = $("#adminBg");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        let w = 0, h = 0, candles = [], off = 0;
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = window.innerWidth; h = window.innerHeight;
+          canvas.width = w * dpr; canvas.height = h * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          if (!candles.length) {
+            let p = 100;
+            for (let i = 0; i < Math.ceil(w / 34) + 6; i++) {
+              const c = Math.max(40, Math.min(160, p + (Math.random() - 0.49) * 4));
+              candles.push({ o: p, c, hi: Math.max(p, c) + Math.random() * 2, lo: Math.min(p, c) - Math.random() * 2 });
+              p = c;
+            }
+          }
+        }
+        window.addEventListener("resize", resize);
+        resize();
+        function draw() {
+          ctx.clearRect(0, 0, w, h);
+          if (!reduced) {
+            off += 0.28;
+            if (off >= 34) {
+              off = 0; candles.shift();
+              const prev = candles[candles.length - 1];
+              const o = prev ? prev.c : 100;
+              const c = Math.max(40, Math.min(160, o + (Math.random() - 0.49) * 4));
+              candles.push({ o, c, hi: Math.max(o, c) + Math.random() * 2, lo: Math.min(o, c) - Math.random() * 2 });
+            }
+          }
+          let minP = 999, maxP = -999;
+          for (const cd of candles) { if (cd.lo < minP) minP = cd.lo; if (cd.hi > maxP) maxP = cd.hi; }
+          const mapY = (p) => h * 0.85 - ((p - minP + 5) / (maxP - minP + 10)) * (h * 0.65);
+          candles.forEach((cd, i) => {
+            const x = i * 34 - off;
+            const bull = cd.c >= cd.o;
+            ctx.strokeStyle = bull ? "rgba(0,229,163,0.18)" : "rgba(255,77,109,0.18)";
+            ctx.beginPath(); ctx.moveTo(x, mapY(cd.hi)); ctx.lineTo(x, mapY(cd.lo)); ctx.stroke();
+            ctx.fillStyle = bull ? "rgba(0,229,163,0.22)" : "rgba(255,77,109,0.2)";
+            const yO = mapY(cd.o), yC = mapY(cd.c);
+            ctx.fillRect(x - 5, Math.min(yO, yC), 10, Math.max(3, Math.abs(yC - yO)));
+          });
+          if (!reduced) requestAnimationFrame(draw);
+        }
+        draw();
+      })();
+
+      const state = {
+        dash: null,
+        serverOffsetMs: 0,
+        grantCtx: null,
+        refreshTimer: null,
+        countdownTimer: null
+      };
+
+      async function api(url, opts = {}) {
+        try {
+          const res = await fetch(url, {
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+            ...opts
+          });
+          const data = await res.json().catch(() => ({}));
+          return { ok: res.ok, status: res.status, data };
+        } catch {
+          return { ok: false, status: 0, data: { error: `সার্ভারের সাথে সংযোগ করা যায়নি (${window.location.origin} চেক করুন)।` } };
+        }
+      }
+
+      function showGlobal(msg, type = "ok") {
+        const box = $("#globalAlert");
+        box.textContent = msg;
+        box.className = "alert " + type;
+        box.classList.remove("hidden");
+        setTimeout(() => box.classList.add("hidden"), 3500);
+      }
+
+      function formatRem(ms) {
+        if (ms <= 0) return "Expired";
+        const s = Math.floor(ms / 1000);
+        const d = Math.floor(s / 86400);
+        const h = Math.floor((s % 86400) / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        const p = (n) => (n < 10 ? "0" + n : "" + n);
+        return d > 0 ? `${d}d ${p(h)}:${p(m)}:${p(sec)}` : `${p(h)}:${p(m)}:${p(sec)}`;
+      }
+      function tgLink(h) {
+        if (!h) return "#";
+        if (h.startsWith("http")) return h;
+        return "https://t.me/" + h.replace(/^@/, "");
+      }
+
+      async function checkStatus() {
+        try {
+          const res = await api("/admin-api/status");
+          if (!res.ok) {
+            $("#authGate").classList.remove("hidden");
+            $("#adminApp").classList.add("hidden");
+            $("#loginForm").classList.remove("hidden");
+            $("#setupForm").classList.add("hidden");
+            if (res.status === 0) {
+              const a = $("#adminAuthAlert");
+              a.textContent = res.data.error || "Admin server unreachable";
+              a.className = "alert err";
+              a.classList.remove("hidden");
+            }
+            return;
+          }
+          if (res.data.needs_setup) {
+          $("#authGate").classList.remove("hidden");
+          $("#adminApp").classList.add("hidden");
+          $("#setupForm").classList.remove("hidden");
+          $("#loginForm").classList.add("hidden");
+          return;
+        }
+        if (!res.data.authenticated) {
+          $("#authGate").classList.remove("hidden");
+          $("#adminApp").classList.add("hidden");
+          $("#loginForm").classList.remove("hidden");
+          $("#setupForm").classList.add("hidden");
+          return;
+        }
+        $("#authGate").classList.add("hidden");
+        $("#adminApp").classList.remove("hidden");
+        $("#adminNameLabel").textContent = res.data.admin.username;
+        await loadDashboard();
+          if (!state.refreshTimer) {
+            state.refreshTimer = setInterval(() => loadDashboard(true), 10000);
+          }
+        } catch {
+          $("#authGate").classList.remove("hidden");
+          $("#adminApp").classList.add("hidden");
+          $("#loginForm").classList.remove("hidden");
+        }
+      }
+
+      async function loadDashboard(silent = false) {
+        const res = await api("/admin-api/dashboard");
+        if (!res.ok) {
+          if (res.status === 401) {
+            clearInterval(state.refreshTimer);
+            state.refreshTimer = null;
+            await checkStatus();
+          }
+          return;
+        }
+        state.dash = res.data;
+        state.serverOffsetMs = res.data.server_now - Date.now();
+        $("#userSiteLabel").textContent = res.data.user_site_url;
+        $("#stPending").textContent = res.data.stats.pending_orders;
+        $("#stActive").textContent = res.data.stats.active_users;
+        $("#stUsers").textContent = res.data.stats.total_users;
+        $("#stOrders").textContent = res.data.stats.total_orders;
+        $("#tabPendingBadge").textContent = res.data.stats.pending_orders;
+
+        renderOrders();
+        renderUsers();
+        if (!silent) {
+          renderPaymentsEditor();
+          renderPopupsEditor();
+          renderPlansEditor();
+          renderSettingsEditor();
+          renderModulesEditor();
+          renderApisEditor();
+        }
+        renderAuditLogs();
+      }
+
+      function renderOrders() {
+        const orders = state.dash?.orders || [];
+        const box = $("#ordersList");
+        if (!orders.length) {
+          box.innerHTML = `<div class="row-card"><div class="row-meta">এখনো কোনো অর্ডার আসেনি।</div></div>`;
+          return;
+        }
+        box.innerHTML = orders.map((o) => {
+          const pillCls = o.status === "approved" ? "ok" : o.status === "rejected" ? "bad" : "warn";
+          const pm = (o.payment_method || "bkash").toLowerCase();
+          const pmCls = pm === "bkash" ? "bkash" : pm === "nagad" ? "nagad" : "";
+          const pmName = pm === "bkash" ? "bKash" : pm === "nagad" ? "Nagad" : "Telegram";
+          return `
+            <div class="row-card">
+              <div style="flex:1;min-width:250px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <b>#${o.id} · ${esc(o.full_name)} (@${esc(o.username)})</b>
+                  <span class="pill ${pmCls}">${pmName}</span>
+                  <span class="pill ${pillCls}">${esc(o.status.toUpperCase())}</span>
+                </div>
+                <div class="row-meta">
+                  প্যাকেজ: <b style="color:var(--text)">${esc(o.plan_title)}</b> · ডিভাইস: <b>${esc(o.user_count)}</b>
+                </div>
+                ${o.payment_number || o.transaction_id ? `
+                  <div class="row-meta mono" style="color:var(--cyan);">
+                    Sender: ${esc(o.payment_number || "-")} · TrxID: <b style="color:#fff">${esc(o.transaction_id || "-")}</b>
+                  </div>
+                ` : ""}
+                <div class="row-meta">
+                  Telegram: <a href="${esc(tgLink(o.telegram_username))}" target="_blank" rel="noopener" style="color:var(--emerald);text-decoration:none;font-weight:700;">${esc(o.telegram_username)} ↗</a>
+                  · সময়: ${new Date(o.created_at).toLocaleString()}
+                </div>
+                ${o.note ? `<div class="row-meta" style="color:var(--gold)">নোট: ${esc(o.note)}</div>` : ""}
+                ${o.granted_minutes ? `<div class="row-meta" style="color:var(--emerald)">অনুমোদিত সময়: ${o.granted_minutes} মিনিট</div>` : ""}
+              </div>
+              <div class="actions">
+                <button class="btn ok sm js-approve" data-id="${o.id}" data-mins="${o.requested_minutes}" data-label="${esc(o.username)} — ${esc(o.plan_title)}">✓ সময় দিয়ে অনুমোদন</button>
+                ${o.status === "pending" ? `<button class="btn danger sm js-reject" data-id="${o.id}">✕ বাতিল</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        box.querySelectorAll(".js-approve").forEach((b) => {
+          b.onclick = () => openGrantModal({
+            type: "order",
+            orderId: Number(b.dataset.id),
+            defaultMinutes: Number(b.dataset.mins) || 10,
+            label: `অর্ডার #${b.dataset.id} (${b.dataset.label})`
+          });
+        });
+        box.querySelectorAll(".js-reject").forEach((b) => {
+          b.onclick = async () => {
+            const note = prompt("বাতিল করার কারণ (ঐচ্ছিক):", "") ?? "";
+            const res = await api("/admin-api/orders/process", {
+              method: "POST",
+              body: JSON.stringify({ order_id: Number(b.dataset.id), action: "reject", admin_note: note })
+            });
+            if (res.ok) { showGlobal("অর্ডার বাতিল করা হয়েছে।"); loadDashboard(); }
+          };
+        });
+      }
+
+      function renderPaymentsEditor() {
+        const s = state.dash?.settings || {};
+        $("#setBkashNum").value = s.bkash_number || "";
+        $("#setBkashType").value = s.bkash_type || "";
+        $("#setNagadNum").value = s.nagad_number || "";
+        $("#setNagadType").value = s.nagad_type || "";
+        $("#setPayNote").value = s.payment_instruction || "";
+      }
+
+      function renderUsers() {
+        const q = ($("#userSearch").value || "").trim().toLowerCase();
+        const users = (state.dash?.users || []).filter((u) => {
+          if (!q) return true;
+          return u.username.toLowerCase().includes(q) ||
+                 u.full_name.toLowerCase().includes(q) ||
+                 u.telegram_username.toLowerCase().includes(q);
+        });
+        const now = Date.now() + state.serverOffsetMs;
+        const box = $("#usersList");
+        if (!users.length) {
+          box.innerHTML = `<div class="row-card"><div class="row-meta">কোনো ইউজার পাওয়া যায়নি।</div></div>`;
+          return;
+        }
+        box.innerHTML = users.map((u) => {
+          const active = !u.is_banned && u.access_expires_at > now;
+          const statusCls = u.is_banned ? "bad" : active ? "ok" : "warn";
+          const statusTxt = u.is_banned ? "BANNED" : active ? "ACTIVE" : "NO ACCESS";
+          return `
+            <div class="row-card">
+              <div style="flex:1;min-width:240px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <b>${esc(u.full_name)} (@${esc(u.username)})</b>
+                  <span class="pill ${statusCls}">${statusTxt}</span>
+                  ${active ? `<span class="mono js-user-cd" data-exp="${u.access_expires_at}" style="color:var(--emerald);font-size:12px;font-weight:700;">${formatRem(u.access_expires_at - now)}</span>` : ""}
+                </div>
+                <div class="row-meta">
+                  Telegram: ${u.telegram_username ? `<a href="${esc(tgLink(u.telegram_username))}" target="_blank" rel="noopener" style="color:var(--cyan);text-decoration:none;">${esc(u.telegram_username)}</a>` : "—"}
+                  · মেয়াদ: ${u.access_expires_at ? new Date(u.access_expires_at).toLocaleString() : "নেই"}
+                </div>
+              </div>
+              <div class="actions">
+                <button class="btn gold sm js-grant-user" data-id="${u.id}" data-label="@${esc(u.username)}">+ সময় দিন</button>
+                <button class="btn sm js-revoke-user" data-id="${u.id}">সময় বন্ধ</button>
+                <button class="btn sm js-pw-user" data-id="${u.id}">পাসওয়ার্ড</button>
+                <button class="btn danger sm js-ban-user" data-id="${u.id}" data-banned="${u.is_banned ? 1 : 0}">${u.is_banned ? "Unban" : "Ban"}</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        box.querySelectorAll(".js-grant-user").forEach((b) => {
+          b.onclick = () => openGrantModal({
+            type: "user", userId: Number(b.dataset.id), defaultMinutes: 10, label: `ইউজার ${b.dataset.label}`
+          });
+        });
+        box.querySelectorAll(".js-revoke-user").forEach((b) => {
+          b.onclick = async () => {
+            const res = await api("/admin-api/users/grant", {
+              method: "POST", body: JSON.stringify({ user_id: Number(b.dataset.id), mode: "revoke" })
+            });
+            if (res.ok) { showGlobal("ইউজারের এক্সেস বন্ধ করা হয়েছে।"); loadDashboard(); }
+          };
+        });
+        box.querySelectorAll(".js-ban-user").forEach((b) => {
+          b.onclick = async () => {
+            const currentlyBanned = b.dataset.banned === "1";
+            const res = await api("/admin-api/users/ban", {
+              method: "POST", body: JSON.stringify({ user_id: Number(b.dataset.id), is_banned: !currentlyBanned })
+            });
+            if (res.ok) { showGlobal(currentlyBanned ? "ইউজার Unban করা হয়েছে।" : "ইউজার Ban করা হয়েছে।"); loadDashboard(); }
+          };
+        });
+        box.querySelectorAll(".js-pw-user").forEach((b) => {
+          b.onclick = async () => {
+            const pw = prompt("নতুন পাসওয়ার্ড লিখুন (কমপক্ষে ৬ অক্ষর):");
+            if (!pw) return;
+            const res = await api("/admin-api/users/reset-password", {
+              method: "POST", body: JSON.stringify({ user_id: Number(b.dataset.id), new_password: pw })
+            });
+            if (res.ok) showGlobal("ইউজারের পাসওয়ার্ড আপডেট হয়েছে।");
+            else showGlobal(res.data.error || "ত্রুটি হয়েছে", "err");
+          };
+        });
+
+        if (!state.countdownTimer) {
+          state.countdownTimer = setInterval(() => {
+            const t = Date.now() + state.serverOffsetMs;
+            document.querySelectorAll(".js-user-cd").forEach((el) => {
+              el.textContent = formatRem(Number(el.dataset.exp) - t);
+            });
+          }, 1000);
+        }
+      }
+
+      function renderPlansEditor() {
+        const plans = state.dash?.plans || [];
+        $("#plansEditor").innerHTML = plans.map((p) => `
+          <div class="row-card js-plan-row" data-id="${p.id}">
+            <div class="two-col" style="width:100%;">
+              <div class="field" style="margin:0;"><label>বাংলা নাম</label><input class="input js-p-bn" value="${esc(p.title_bn)}"></div>
+              <div class="field" style="margin:0;"><label>English Title</label><input class="input js-p-en" value="${esc(p.title_en)}"></div>
+              <div class="field" style="margin:0;"><label>সময় (মিনিট)</label><input class="input js-p-min" type="number" min="1" value="${p.duration_minutes}"></div>
+              <div class="field" style="margin:0;"><label>দাম (Price)</label><input class="input js-p-price" value="${esc(p.price_text)}" placeholder="যেমন: ৳১০০"></div>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;">
+              <input type="checkbox" class="js-p-active" ${p.is_active ? "checked" : ""}> প্যাকেজ চালু রাখুন
+            </label>
+          </div>
+        `).join("");
+      }
+
+      function renderSettingsEditor() {
+        const s = state.dash?.settings || {};
+        $("#setBrand").value = s.brand_name || "";
+        $("#setAdminTg").value = s.admin_telegram || "";
+        $("#setPriceNote").value = s.price_note || "";
+        $("#setNotice").value = s.studio_notice || "";
+      }
+
+      function renderPopupsEditor() {
+        const s = state.dash?.settings || {};
+        $("#popPreEnabled").checked = s.popup_pre_enabled === "1";
+        $("#popPreBadge").value = s.popup_pre_badge || "";
+        $("#popPreTitle").value = s.popup_pre_title || "";
+        $("#popPreBody").value = s.popup_pre_body || "";
+        $("#popPreBtn").value = s.popup_pre_btn || "";
+        $("#popPreLink").value = s.popup_pre_link || "";
+        $("#popPreLinkText").value = s.popup_pre_link_text || "";
+
+        $("#popPostEnabled").checked = s.popup_post_enabled === "1";
+        $("#popPostBadge").value = s.popup_post_badge || "";
+        $("#popPostTitle").value = s.popup_post_title || "";
+        $("#popPostBody").value = s.popup_post_body || "";
+        $("#popPostBtn").value = s.popup_post_btn || "";
+        $("#popPostLink").value = s.popup_post_link || "";
+        $("#popPostLinkText").value = s.popup_post_link_text || "";
+      }
+
+      function renderModulesEditor() {
+        const mods = state.dash?.modules || [];
+        $("#modulesEditor").innerHTML = mods.map((m) => `
+          <div class="row-card js-mod-row" data-slug="${esc(m.slug)}">
+            <div style="width:100%;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <b>${esc(m.name)} <span class="pill ${m.kind === "remote" ? "warn" : "ok"}">${m.kind === "remote" ? "WEB AI EMBED" : "BUILT-IN AI"}</span></b>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <label style="display:flex;align-items:center;gap:6px;font-size:13px;">
+                    <input type="checkbox" class="js-m-en" ${m.is_enabled ? "checked" : ""}> চালু আছে
+                  </label>
+                  ${m.kind === "remote" ? `<button class="btn danger sm js-m-del" data-slug="${esc(m.slug)}" type="button">মুছুন</button>` : ""}
+                </div>
+              </div>
+              <div class="two-col">
+                <div class="field" style="margin:0;"><label>নাম</label><input class="input js-m-name" value="${esc(m.name)}"></div>
+                <div class="field" style="margin:0;"><label>অ্যাক্সেস পাসওয়ার্ড (ঐচ্ছিক)</label><input class="input mono js-m-pwd" value="${esc(m.access_password)}" placeholder="থাকলে লিখুন"></div>
+                <div class="field" style="margin:0;"><label>বিবরণ / সাবটাইটেল</label><input class="input js-m-sub" value="${esc(m.subtitle)}"></div>
+                ${m.kind === "remote" ? `<div class="field" style="margin:0;"><label>URL</label><input class="input mono js-m-src" value="${esc(m.source)}"></div>` : `<div class="field" style="margin:0;"><label>ধরন</label><input class="input" value="Built-in HTML AI Engine" disabled></div>`}
+              </div>
+              <div class="field" style="margin:8px 0 0;"><label>হিন্ট / নোট</label><input class="input js-m-hint" value="${esc(m.hint)}"></div>
+            </div>
+          </div>
+        `).join("");
+
+        document.querySelectorAll(".js-m-del").forEach((b) => {
+          b.onclick = async () => {
+            if (!confirm("এই AI লিংকটি মুছে ফেলতে চান?")) return;
+            const res = await api("/admin-api/modules/delete", {
+              method: "POST",
+              body: JSON.stringify({ slug: b.dataset.slug })
+            });
+            if (res.ok) { showGlobal("✓ AI লিংক মুছে ফেলা হয়েছে।"); loadDashboard(); }
+            else showGlobal(res.data.error || "মুছে ফেলা যায়নি", "err");
+          };
+        });
+      }
+
+      function renderApisEditor() {
+        const s = state.dash?.settings || {};
+        $("#apiTgBase").value = s.telegram_api_base || "https://api.telegram.org";
+        $("#apiSignalUrl").value = s.signal_api_url || "";
+        $("#apiSignalKey").value = s.signal_api_key || "";
+
+        const apis = state.dash?.custom_apis || [];
+        const box = $("#customApisList");
+        if (!apis.length) {
+          box.innerHTML = `<div class="row-card"><div class="row-meta">এখনো কোনো অতিরিক্ত কাস্টম API যোগ করা হয়নি। নিচের ফর্ম থেকে নতুন API যোগ করতে পারবেন।</div></div>`;
+          return;
+        }
+        box.innerHTML = apis.map((a) => `
+          <div class="row-card js-api-row" data-id="${a.id}">
+            <div style="width:100%;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <b>#${a.id} · ${esc(a.name)} <span class="pill ok">${esc(a.method)}</span></b>
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                  <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;">
+                    <input type="checkbox" class="js-a-show" ${a.show_in_studio ? "checked" : ""}> স্টুডিওতে দেখাবে
+                  </label>
+                  <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;">
+                    <input type="checkbox" class="js-a-en" ${a.is_enabled ? "checked" : ""}> চালু আছে
+                  </label>
+                  <button class="btn ok sm js-a-save" type="button">✓ সেভ</button>
+                  <button class="btn danger sm js-a-del" type="button">মুছুন</button>
+                </div>
+              </div>
+              <div class="two-col">
+                <div class="field" style="margin:0;"><label>API নাম</label><input class="input js-a-name" value="${esc(a.name)}"></div>
+                <div class="field" style="margin:0;"><label>Method</label>
+                  <select class="input js-a-method">
+                    ${["GET", "POST", "EMBED", "WEBHOOK"].map((m) => `<option value="${m}" ${a.method === m ? "selected" : ""}>${m}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="field" style="margin:0;"><label>API / লিংক URL</label><input class="input mono js-a-url" value="${esc(a.url)}"></div>
+                <div class="field" style="margin:0;"><label>API Key / Token / Password</label><input class="input mono js-a-key" value="${esc(a.api_key)}"></div>
+              </div>
+              <div class="field" style="margin:8px 0 0;"><label>বিবরণ / নোট</label><input class="input js-a-desc" value="${esc(a.description)}"></div>
+            </div>
+          </div>
+        `).join("");
+
+        box.querySelectorAll(".js-a-save").forEach((btn) => {
+          btn.onclick = async () => {
+            const row = btn.closest(".js-api-row");
+            const res = await api("/admin-api/apis/update", {
+              method: "POST",
+              body: JSON.stringify({
+                id: Number(row.dataset.id),
+                name: row.querySelector(".js-a-name").value.trim(),
+                method: row.querySelector(".js-a-method").value,
+                url: row.querySelector(".js-a-url").value.trim(),
+                api_key: row.querySelector(".js-a-key").value.trim(),
+                description: row.querySelector(".js-a-desc").value.trim(),
+                show_in_studio: row.querySelector(".js-a-show").checked,
+                is_enabled: row.querySelector(".js-a-en").checked
+              })
+            });
+            if (res.ok) { showGlobal("✓ API আপডেট হয়েছে!"); loadDashboard(); }
+            else showGlobal(res.data.error || "আপডেট ব্যর্থ হয়েছে", "err");
+          };
+        });
+
+        box.querySelectorAll(".js-a-del").forEach((btn) => {
+          btn.onclick = async () => {
+            if (!confirm("এই API-টি মুছে ফেলতে চান?")) return;
+            const row = btn.closest(".js-api-row");
+            const res = await api("/admin-api/apis/delete", {
+              method: "POST",
+              body: JSON.stringify({ id: Number(row.dataset.id) })
+            });
+            if (res.ok) { showGlobal("✓ API মুছে ফেলা হয়েছে।"); loadDashboard(); }
+            else showGlobal(res.data.error || "মুছে ফেলা যায়নি", "err");
+          };
+        });
+      }
+
+      function renderAuditLogs() {
+        const logs = state.dash?.audit_logs || [];
+        $("#auditTableBody").innerHTML = logs.map((l) => `
+          <tr>
+            <td class="mono" style="font-size:11px;white-space:nowrap;">${new Date(l.created_at).toLocaleString()}</td>
+            <td><span class="pill">${esc(l.actor_type)}</span> ${esc(l.actor_name)}</td>
+            <td class="mono" style="color:var(--gold);font-size:12px;">${esc(l.action)}</td>
+            <td>${esc(l.details)}</td>
+            <td class="mono" style="font-size:11px;">${esc(l.ip_address)}</td>
+          </tr>
+        `).join("");
+      }
+
+      function openGrantModal(ctx) {
+        state.grantCtx = ctx;
+        $("#grantModalTitle").textContent = ctx.type === "order" ? "অর্ডার অনুমোদন ও সময় দিন" : "ইউজারকে সময় দিন";
+        $("#grantModalSub").textContent = ctx.label;
+        $("#gVal").value = ctx.defaultMinutes || 10;
+        $("#gUnit").value = "minutes";
+        $("#gMode").value = "from_now";
+        $("#gNote").value = "";
+        $("#gNoteWrap").classList.toggle("hidden", ctx.type !== "order");
+        $("#grantModal").classList.remove("hidden");
+      }
+
+      $("#closeGrantBtn").onclick = () => $("#grantModal").classList.add("hidden");
+      document.querySelectorAll("#presetChips .chip").forEach((c) => {
+        c.onclick = () => {
+          $("#gVal").value = c.dataset.val;
+          $("#gUnit").value = c.dataset.unit;
+        };
+      });
+
+      $("#confirmGrantBtn").onclick = async () => {
+        if (!state.grantCtx) return;
+        const val = Number($("#gVal").value);
+        const unit = $("#gUnit").value;
+        const mode = $("#gMode").value;
+        if (!val || val <= 0) { alert("সঠিক সময় লিখুন"); return; }
+        let res;
+        if (state.grantCtx.type === "order") {
+          res = await api("/admin-api/orders/process", {
+            method: "POST",
+            body: JSON.stringify({
+              order_id: state.grantCtx.orderId,
+              action: "approve",
+              duration_value: val,
+              duration_unit: unit,
+              apply_mode: mode,
+              admin_note: $("#gNote").value.trim()
+            })
+          });
+        } else {
+          res = await api("/admin-api/users/grant", {
+            method: "POST",
+            body: JSON.stringify({
+              user_id: state.grantCtx.userId,
+              mode: mode === "add_existing" ? "add_existing" : "set_now",
+              duration_value: val,
+              duration_unit: unit
+            })
+          });
+        }
+        if (!res.ok) { showGlobal(res.data.error || "সমস্যা হয়েছে", "err"); return; }
+        $("#grantModal").classList.add("hidden");
+        showGlobal("✓ সফলভাবে এক্সেস সময় চালু করা হয়েছে!");
+        await loadDashboard();
+      };
+
+      document.querySelectorAll(".navtabs button").forEach((b) => {
+        b.onclick = () => {
+          document.querySelectorAll(".navtabs button").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          const tab = b.dataset.tab;
+          ["orders", "payments", "users", "popups", "plans", "modules", "apis", "security"].forEach((t) => {
+            $("#tab-" + t).classList.toggle("hidden", t !== tab);
+          });
+        };
+      });
+
+      $("#userSearch").oninput = renderUsers;
+      $("#refreshBtn").onclick = () => loadDashboard();
+
+      $("#savePaymentsBtn").onclick = async () => {
+        const res = await api("/admin-api/settings/update", {
+          method: "POST",
+          body: JSON.stringify({
+            bkash_number: $("#setBkashNum").value.trim(),
+            bkash_type: $("#setBkashType").value.trim(),
+            nagad_number: $("#setNagadNum").value.trim(),
+            nagad_type: $("#setNagadType").value.trim(),
+            payment_instruction: $("#setPayNote").value.trim()
+          })
+        });
+        if (res.ok) { showGlobal("✓ বিকাশ ও নগদ নাম্বার সেভ হয়েছে!"); loadDashboard(); }
+        else showGlobal(res.data.error || "সেভ ব্যর্থ হয়েছে", "err");
+      };
+
+      $("#savePlansBtn").onclick = async () => {
+        const plans = [];
+        document.querySelectorAll(".js-plan-row").forEach((row) => {
+          plans.push({
+            id: Number(row.dataset.id),
+            title_bn: row.querySelector(".js-p-bn").value.trim(),
+            title_en: row.querySelector(".js-p-en").value.trim(),
+            duration_minutes: Number(row.querySelector(".js-p-min").value),
+            price_text: row.querySelector(".js-p-price").value.trim(),
+            is_active: row.querySelector(".js-p-active").checked
+          });
+        });
+        const res = await api("/admin-api/plans/update", { method: "POST", body: JSON.stringify({ plans }) });
+        if (res.ok) { showGlobal("✓ প্যাকেজ ও দাম সেভ হয়েছে!"); loadDashboard(); }
+        else showGlobal(res.data.error || "সেভ ব্যর্থ হয়েছে", "err");
+      };
+
+      $("#saveSettingsBtn").onclick = async () => {
+        const res = await api("/admin-api/settings/update", {
+          method: "POST",
+          body: JSON.stringify({
+            brand_name: $("#setBrand").value.trim(),
+            admin_telegram: $("#setAdminTg").value.trim(),
+            price_note: $("#setPriceNote").value.trim(),
+            studio_notice: $("#setNotice").value.trim()
+          })
+        });
+        if (res.ok) { showGlobal("✓ ব্র্যান্ড ও নোটিশ সেভ হয়েছে!"); loadDashboard(); }
+        else showGlobal(res.data.error || "সেভ ব্যর্থ হয়েছে", "err");
+      };
+
+      function openPopupPreview(prefix) {
+        const p = prefix === "pre" ? "popPre" : "popPost";
+        $("#previewBadge").textContent = $("#" + p + "Badge").value.trim() || "NOTICE";
+        $("#previewTitle").textContent = $("#" + p + "Title").value.trim() || "Popup Title";
+        $("#previewBody").textContent = $("#" + p + "Body").value.trim() || "Popup message";
+        $("#previewMainBtn").textContent = $("#" + p + "Btn").value.trim() || "OK";
+        const link = $("#" + p + "Link").value.trim();
+        const linkBtn = $("#previewLinkBtn");
+        if (link) {
+          linkBtn.href = link;
+          linkBtn.textContent = $("#" + p + "LinkText").value.trim() || "লিংক দেখুন ↗";
+          linkBtn.classList.remove("hidden");
+        } else {
+          linkBtn.classList.add("hidden");
+        }
+        $("#popupPreviewModal").classList.remove("hidden");
+      }
+      $("#previewPrePopupBtn").onclick = () => openPopupPreview("pre");
+      $("#previewPostPopupBtn").onclick = () => openPopupPreview("post");
+      $("#closePopupPreviewBtn").onclick = () => $("#popupPreviewModal").classList.add("hidden");
+      $("#previewMainBtn").onclick = () => $("#popupPreviewModal").classList.add("hidden");
+
+      $("#savePopupsBtn").onclick = async () => {
+        const res = await api("/admin-api/settings/update", {
+          method: "POST",
+          body: JSON.stringify({
+            popup_pre_enabled: $("#popPreEnabled").checked ? "1" : "0",
+            popup_pre_badge: $("#popPreBadge").value.trim(),
+            popup_pre_title: $("#popPreTitle").value.trim(),
+            popup_pre_body: $("#popPreBody").value.trim(),
+            popup_pre_btn: $("#popPreBtn").value.trim(),
+            popup_pre_link: $("#popPreLink").value.trim(),
+            popup_pre_link_text: $("#popPreLinkText").value.trim(),
+            popup_post_enabled: $("#popPostEnabled").checked ? "1" : "0",
+            popup_post_badge: $("#popPostBadge").value.trim(),
+            popup_post_title: $("#popPostTitle").value.trim(),
+            popup_post_body: $("#popPostBody").value.trim(),
+            popup_post_btn: $("#popPostBtn").value.trim(),
+            popup_post_link: $("#popPostLink").value.trim(),
+            popup_post_link_text: $("#popPostLinkText").value.trim()
+          })
+        });
+        if (res.ok) { showGlobal("✓ লগইন ও পরবর্তী পপআপ সেটিংস সেভ হয়েছে!"); loadDashboard(); }
+        else showGlobal(res.data.error || "সেভ ব্যর্থ হয়েছে", "err");
+      };
+
+      $("#addModuleBtn").onclick = async () => {
+        const res = await api("/admin-api/modules/add", {
+          method: "POST",
+          body: JSON.stringify({
+            name: $("#newModName").value.trim(),
+            source: $("#newModUrl").value.trim(),
+            access_password: $("#newModPwd").value.trim(),
+            subtitle: $("#newModSub").value.trim(),
+            hint: $("#newModHint").value.trim()
+          })
+        });
+        if (res.ok) {
+          $("#newModName").value = ""; $("#newModUrl").value = "";
+          $("#newModPwd").value = ""; $("#newModSub").value = ""; $("#newModHint").value = "";
+          showGlobal("✓ নতুন AI লিংক যুক্ত হয়েছে!");
+          loadDashboard();
+        } else {
+          showGlobal(res.data.error || "যোগ করা যায়নি", "err");
+        }
+      };
+
+      $("#saveSystemApisBtn").onclick = async () => {
+        const res = await api("/admin-api/settings/update", {
+          method: "POST",
+          body: JSON.stringify({
+            telegram_api_base: $("#apiTgBase").value.trim() || "https://api.telegram.org",
+            signal_api_url: $("#apiSignalUrl").value.trim(),
+            signal_api_key: $("#apiSignalKey").value.trim()
+          })
+        });
+        if (res.ok) { showGlobal("✓ সিস্টেম API সেটিংস সেভ হয়েছে!"); loadDashboard(); }
+        else showGlobal(res.data.error || "সেভ ব্যর্থ হয়েছে", "err");
+      };
+
+      $("#addCustomApiBtn").onclick = async () => {
+        const res = await api("/admin-api/apis/add", {
+          method: "POST",
+          body: JSON.stringify({
+            name: $("#newApiName").value.trim(),
+            method: $("#newApiMethod").value,
+            url: $("#newApiUrl").value.trim(),
+            api_key: $("#newApiKey").value.trim(),
+            description: $("#newApiDesc").value.trim(),
+            show_in_studio: $("#newApiShowStudio").checked
+          })
+        });
+        if (res.ok) {
+          $("#newApiName").value = ""; $("#newApiUrl").value = "";
+          $("#newApiKey").value = ""; $("#newApiDesc").value = "";
+          showGlobal("✓ নতুন API সফলভাবে যুক্ত হয়েছে!");
+          loadDashboard();
+        } else {
+          showGlobal(res.data.error || "API যুক্ত করা যায়নি", "err");
+        }
+      };
+
+      $("#saveModulesBtn").onclick = async () => {
+        const modules = [];
+        document.querySelectorAll(".js-mod-row").forEach((row) => {
+          const srcEl = row.querySelector(".js-m-src");
+          modules.push({
+            slug: row.dataset.slug,
+            name: row.querySelector(".js-m-name").value.trim(),
+            access_password: row.querySelector(".js-m-pwd").value.trim(),
+            subtitle: row.querySelector(".js-m-sub").value.trim(),
+            source: srcEl ? srcEl.value.trim() : "",
+            hint: row.querySelector(".js-m-hint").value.trim(),
+            is_enabled: row.querySelector(".js-m-en").checked
+          });
+        });
+        const res = await api("/admin-api/modules/update", { method: "POST", body: JSON.stringify({ modules }) });
+        if (res.ok) { showGlobal("✓ মডিউল সেভ হয়েছে!"); loadDashboard(); }
+        else showGlobal(res.data.error || "সেভ ব্যর্থ হয়েছে", "err");
+      };
+
+      $("#changePwForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const res = await api("/admin-api/change-password", {
+          method: "POST",
+          body: JSON.stringify({ current_password: $("#curAdminPw").value, new_password: $("#newAdminPw").value })
+        });
+        if (res.ok) { $("#curAdminPw").value = ""; $("#newAdminPw").value = ""; showGlobal("✓ পাসওয়ার্ড পরিবর্তন হয়েছে!"); }
+        else showGlobal(res.data.error || "ব্যর্থ হয়েছে", "err");
+      };
+
+      $("#setupForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const res = await api("/admin-api/setup", {
+          method: "POST", body: JSON.stringify({ username: $("#sUser").value.trim(), password: $("#sPass").value })
+        });
+        if (!res.ok) {
+          const a = $("#adminAuthAlert"); a.textContent = res.data.error || "Setup failed"; a.className = "alert err"; a.classList.remove("hidden"); return;
+        }
+        $("#sPass").value = "";
+        await checkStatus();
+      };
+
+      $("#loginForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const res = await api("/admin-api/login", {
+          method: "POST", body: JSON.stringify({ username: $("#aUser").value.trim(), password: $("#aPass").value })
+        });
+        if (!res.ok) {
+          const a = $("#adminAuthAlert"); a.textContent = res.data.error || "Login failed"; a.className = "alert err"; a.classList.remove("hidden"); return;
+        }
+        $("#aPass").value = ""; $("#adminAuthAlert").classList.add("hidden");
+        await checkStatus();
+      };
+
+      $("#adminLogoutBtn").onclick = async () => {
+        await api("/admin-api/logout", { method: "POST" });
+        clearInterval(state.refreshTimer); state.refreshTimer = null;
+        await checkStatus();
+      };
+
+      checkStatus();
+    })();
+  </script>
+</body>
+</html>

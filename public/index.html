@@ -1,0 +1,2915 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#05080f">
+  <title>APEX QUANTUM STUDIO</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300e5a3'/%3E%3Cstop offset='55%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%23f5b942'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070b14'/%3E%3Crect x='2.5' y='2.5' width='59' height='59' rx='14' fill='none' stroke='url(%23g)' stroke-width='2.5'/%3E%3Crect x='15' y='30' width='6' height='16' rx='2' fill='%2300e5a3'/%3E%3Cline x1='18' y1='22' x2='18' y2='50' stroke='%2300e5a3' stroke-width='2.2' stroke-linecap='round'/%3E%3Crect x='29' y='20' width='6' height='20' rx='2' fill='%2338bdf8'/%3E%3Cline x1='32' y1='14' x2='32' y2='46' stroke='%2338bdf8' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M42 44V16l8 8' fill='none' stroke='%23f5b942' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap">
+  <style>
+    :root {
+      --bg: #05080f;
+      --bg-elev: rgba(11, 17, 30, 0.78);
+      --bg-card: rgba(13, 21, 36, 0.82);
+      --bg-card-solid: #0d1524;
+      --bg-input: rgba(7, 11, 20, 0.88);
+      --line: rgba(148, 163, 184, 0.14);
+      --line-strong: rgba(148, 163, 184, 0.28);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #00e5a3;
+      --emerald-dim: rgba(0, 229, 163, 0.14);
+      --cyan: #38bdf8;
+      --gold: #f5b942;
+      --danger: #ff4d6d;
+      --danger-dim: rgba(255, 77, 109, 0.14);
+      --bkash: #e2136e;
+      --nagad: #f7941d;
+      --radius: 18px;
+      --shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); }
+    body {
+      font: 15px/1.55 "Hind Siliguri", "Inter", system-ui, sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated Live Trading Canvas Background */
+    #tradingBg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(900px 500px at 12% -5%, rgba(0, 229, 163, 0.11), transparent 62%),
+        radial-gradient(820px 480px at 92% 6%, rgba(56, 189, 248, 0.11), transparent 62%),
+        radial-gradient(700px 420px at 50% 105%, rgba(245, 185, 66, 0.07), transparent 62%),
+        linear-gradient(180deg, rgba(5, 8, 15, 0.38) 0%, rgba(5, 8, 15, 0.72) 100%);
+    }
+
+    .app-layer { position: relative; z-index: 2; min-height: 100vh; }
+    .hidden { display: none !important; }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .display { font-family: "Space Grotesk", "Hind Siliguri", sans-serif; }
+    .up { color: var(--emerald); }
+    .dn { color: var(--danger); }
+
+    /* Shared UI Controls */
+    button, input, select, textarea { font: inherit; color: inherit; }
+    .glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      background: rgba(20, 31, 52, 0.85);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+    .btn:hover { border-color: var(--emerald); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn.primary {
+      background: linear-gradient(135deg, #00c88f 0%, #0ea5e9 100%);
+      border-color: rgba(0, 229, 163, 0.5);
+      color: #031218;
+      font-weight: 800;
+      box-shadow: 0 10px 28px rgba(0, 229, 163, 0.24);
+    }
+    .btn.primary:hover { box-shadow: 0 14px 34px rgba(0, 229, 163, 0.34); }
+    .btn.gold {
+      background: linear-gradient(135deg, #f5b942, #e08d1f);
+      border-color: rgba(245, 185, 66, 0.55);
+      color: #090d16;
+      font-weight: 800;
+    }
+    .btn.danger {
+      background: rgba(255, 77, 109, 0.14);
+      border-color: rgba(255, 77, 109, 0.42);
+      color: #ff9eb0;
+    }
+    .btn.sm { padding: 7px 13px; font-size: 12.5px; border-radius: 10px; }
+    .btn.full { width: 100%; }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg-input);
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .input:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(0, 229, 163, 0.15);
+    }
+    select.input option { background: #0a101d; color: var(--text); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--line-strong);
+      background: rgba(15, 23, 42, 0.78);
+      color: var(--muted);
+    }
+    .pill.ok { color: var(--emerald); border-color: rgba(0, 229, 163, 0.38); background: rgba(0, 229, 163, 0.1); }
+    .pill.warn { color: var(--gold); border-color: rgba(245, 185, 66, 0.4); background: rgba(245, 185, 66, 0.1); }
+    .pill.bad { color: var(--danger); border-color: rgba(255, 77, 109, 0.42); background: rgba(255, 77, 109, 0.12); }
+    .pill.bkash { color: #ff7ab8; border-color: rgba(226, 19, 110, 0.5); background: rgba(226, 19, 110, 0.16); }
+    .pill.nagad { color: #ffb561; border-color: rgba(247, 148, 29, 0.5); background: rgba(247, 148, 29, 0.16); }
+
+    .alert {
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+    .alert.err { background: rgba(255, 77, 109, 0.12); border-color: rgba(255, 77, 109, 0.42); color: #ffb3c1; }
+    .alert.ok { background: rgba(0, 229, 163, 0.12); border-color: rgba(0, 229, 163, 0.4); color: #a7f8e0; }
+
+    /* Brand Header */
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 6px 16px rgba(0, 229, 163, 0.25));
+    }
+    .brand-title {
+      font-family: "Space Grotesk", "Inter", sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.06em;
+      background: linear-gradient(90deg, #ffffff 10%, #00e5a3 70%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-sub { font-size: 11.5px; color: var(--muted); }
+
+    /* Top Market Ticker Strip */
+    .ticker-strip {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 8px 20px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(6, 10, 19, 0.8);
+      backdrop-filter: blur(14px);
+      overflow-x: auto;
+      font-size: 12px;
+    }
+    .ticker-strip::-webkit-scrollbar { height: 0; }
+    .tick-item { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+    .tick-pair { color: var(--muted); font-weight: 700; }
+    .tick-price { font-family: "JetBrains Mono", monospace; font-weight: 700; }
+
+    /* 1. AUTH / LANDING VIEW */
+    .landing-wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 18px 54px;
+    }
+    .landing-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 14px 20px;
+      margin-bottom: 24px;
+    }
+    .auth-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .hero-card, .auth-card { padding: 28px; }
+    .hero-card h1 {
+      font-size: 32px;
+      line-height: 1.24;
+      margin: 14px 0 12px;
+      font-weight: 800;
+    }
+    .hero-gradient {
+      background: linear-gradient(90deg, #00e5a3, #38bdf8, #f5b942);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-card p { color: var(--muted); margin: 0 0 20px; font-size: 15px; }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .feat-box {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(8, 13, 24, 0.72);
+    }
+    .feat-box b { display: block; font-size: 13.5px; margin-bottom: 3px; color: #f8fafc; }
+    .feat-box small { color: var(--muted); font-size: 12px; line-height: 1.45; display: block; }
+    .feat-ico {
+      width: 32px; height: 32px; border-radius: 9px;
+      display: grid; place-items: center;
+      margin-bottom: 8px;
+      background: var(--emerald-dim);
+      color: var(--emerald);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 14px;
+      background: rgba(6, 10, 19, 0.9);
+      border: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(0, 229, 163, 0.18), rgba(56, 189, 248, 0.16));
+      color: #fff;
+      border-color: rgba(0, 229, 163, 0.38);
+    }
+
+    /* Plans Grid */
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .plan-card {
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: rgba(8, 13, 24, 0.8);
+      cursor: pointer;
+      transition: border-color .15s ease, transform .15s ease, background .15s ease;
+    }
+    .plan-card:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+    .plan-card.selected {
+      border-color: var(--emerald);
+      background: linear-gradient(155deg, rgba(0, 229, 163, 0.16), rgba(14, 165, 233, 0.12));
+      box-shadow: 0 0 0 2px rgba(0, 229, 163, 0.18);
+    }
+    .plan-title { font-weight: 800; font-size: 15.5px; display: block; }
+    .plan-en { font-size: 12px; color: var(--muted); display: block; }
+    .plan-price {
+      display: inline-block;
+      margin-top: 8px;
+      min-width: 72px;
+      min-height: 24px;
+      padding: 2px 10px;
+      border-radius: 8px;
+      border: 1px dashed var(--line-strong);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    /* 2. ORDER & PAYMENT GATE */
+    .order-wrap { max-width: 1120px; margin: 0 auto; padding: 22px 18px 54px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 20px;
+      margin-bottom: 20px;
+    }
+    .order-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .card-pad { padding: 24px; }
+    .card-pad h2 { margin: 0 0 4px; font-size: 20px; }
+    .card-sub { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+
+    /* bKash & Nagad Payment Method Selector */
+    .pay-methods {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .pay-opt {
+      padding: 12px 10px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: rgba(8, 13, 24, 0.85);
+      cursor: pointer;
+      text-align: center;
+      transition: all .15s ease;
+    }
+    .pay-opt:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+    .pay-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .pay-badge.bkash { background: linear-gradient(135deg, #e2136e, #b80d57); color: #fff; }
+    .pay-badge.nagad { background: linear-gradient(135deg, #f7941d, #ea3a1e); color: #fff; }
+    .pay-badge.telegram { background: linear-gradient(135deg, #29a9eb, #0284c7); color: #fff; }
+    .pay-opt small { display: block; font-size: 11px; color: var(--muted); }
+    .pay-opt.active[data-method="bkash"] {
+      border-color: var(--bkash);
+      background: rgba(226, 19, 110, 0.14);
+      box-shadow: 0 0 0 2px rgba(226, 19, 110, 0.2);
+    }
+    .pay-opt.active[data-method="nagad"] {
+      border-color: var(--nagad);
+      background: rgba(247, 148, 29, 0.14);
+      box-shadow: 0 0 0 2px rgba(247, 148, 29, 0.2);
+    }
+    .pay-opt.active[data-method="telegram"] {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
+    }
+
+    .pay-detail-box {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px dashed var(--line-strong);
+      background: rgba(7, 12, 22, 0.85);
+      margin-bottom: 16px;
+    }
+    .pay-num-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .pay-num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #fff;
+    }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .orders-list { display: grid; gap: 10px; }
+    .order-item {
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(8, 13, 24, 0.82);
+    }
+    .order-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; flex-wrap: wrap; }
+    .order-meta { font-size: 12px; color: var(--muted); }
+
+    /* 3. UNIFIED ACTIVE STUDIO WORKSPACE (NO IFRAMES) */
+    .studio-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 18px 48px;
+    }
+    .studio-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 14px 20px;
+      margin-bottom: 16px;
+    }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 229, 163, 0.42);
+      background: rgba(0, 229, 163, 0.09);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      animation: pulseDot 1.6s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .studio-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 7px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+    .studio-nav button {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: all .15s ease;
+    }
+    .studio-nav button:hover { color: #fff; background: rgba(255, 255, 255, 0.04); }
+    .studio-nav button.active {
+      background: linear-gradient(135deg, rgba(0, 229, 163, 0.2), rgba(56, 189, 248, 0.16));
+      border-color: rgba(0, 229, 163, 0.45);
+      color: #fff;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-box { padding: 15px 18px; }
+    .stat-box span { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
+    .stat-box b { display: block; font-size: 18px; margin-top: 4px; }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .tool-card {
+      padding: 20px;
+      text-align: left;
+      cursor: pointer;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(9, 15, 27, 0.8);
+      transition: border-color .16s ease, transform .16s ease, background .16s ease;
+    }
+    .tool-card:hover {
+      border-color: var(--emerald);
+      background: rgba(13, 24, 41, 0.92);
+      transform: translateY(-2px);
+    }
+    .tool-card b { display: block; font-size: 17px; margin: 10px 0 4px; }
+    .tool-card small { color: var(--muted); font-size: 13px; display: block; }
+    .tool-tag { display: inline-block; margin-top: 10px; font-size: 11.5px; color: var(--emerald); font-weight: 700; }
+
+    /* Native Live Signal Terminal */
+    .terminal-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .chart-shell {
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(6, 10, 18, 0.9);
+      overflow: hidden;
+    }
+    .chart-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(11, 18, 32, 0.85);
+    }
+    #liveChartCanvas {
+      display: block;
+      width: 100%;
+      height: 330px;
+    }
+    .tf-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tf-btn {
+      flex: 1;
+      min-width: 50px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(8, 13, 24, 0.85);
+      color: var(--muted);
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tf-btn.active {
+      border-color: var(--emerald);
+      background: rgba(0, 229, 163, 0.16);
+      color: var(--emerald);
+    }
+
+    .signal-result {
+      padding: 18px;
+      border-radius: 16px;
+      border: 1px solid var(--line-strong);
+      background: rgba(7, 12, 22, 0.92);
+      text-align: center;
+      margin-top: 14px;
+    }
+    .sig-dir {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      line-height: 1.1;
+    }
+    .conf-bar {
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin: 12px 0 8px;
+    }
+    .conf-bar i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--emerald), var(--cyan));
+      transition: width .3s ease;
+    }
+    .sig-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(8, 13, 24, 0.72);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    /* AI Chart Dropzone */
+    .dropzone {
+      display: grid;
+      place-items: center;
+      min-height: 220px;
+      border: 1.5px dashed var(--line-strong);
+      border-radius: 16px;
+      background: rgba(7, 12, 22, 0.75);
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 14px;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .dropzone:hover { border-color: var(--emerald); background: rgba(0, 229, 163, 0.05); }
+    .dropzone img { max-width: 100%; max-height: 280px; border-radius: 12px; }
+
+    /* Switch */
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+    }
+    .sw {
+      width: 48px; height: 26px; border-radius: 99px; border: 0;
+      background: #233047; position: relative; cursor: pointer; transition: background .2s ease;
+    }
+    .sw::after {
+      content: ""; position: absolute; top: 3px; left: 3px;
+      width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s ease;
+    }
+    .sw.on { background: var(--emerald); }
+    .sw.on::after { left: 25px; }
+
+    /* Modal */
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(3, 6, 12, 0.78);
+      backdrop-filter: blur(8px);
+      display: grid; place-items: center; padding: 16px; z-index: 60;
+    }
+    .modal-box {
+      width: 100%; max-width: 560px; max-height: 92vh; overflow: auto;
+      padding: 24px;
+    }
+
+    /* TWS LIVE AI & IN-STUDIO REMOTE AI PLAYER */
+    .tws-signal-box {
+      background: rgba(5, 11, 20, 0.94);
+      border: 1px solid rgba(0, 229, 163, 0.28);
+      border-left: 4px solid var(--emerald);
+      border-radius: 14px;
+      padding: 18px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13.5px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      min-height: 220px;
+      color: var(--text);
+    }
+    .tws-signal-box.up { border-left-color: var(--emerald); color: #a7f8e0; }
+    .tws-signal-box.dn { border-left-color: var(--danger); color: #ffb3c1; }
+
+    .player-shell {
+      border-radius: 18px;
+      border: 1px solid var(--line-strong);
+      background: rgba(6, 10, 18, 0.94);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .player-shell.fullscreen {
+      position: fixed;
+      inset: 12px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+    }
+    .player-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(90deg, rgba(13, 21, 36, 0.95), rgba(9, 15, 28, 0.95));
+    }
+    .player-pass-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(245, 185, 66, 0.1);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+    }
+    .player-frame-wrap {
+      position: relative;
+      width: 100%;
+      height: 74vh;
+      min-height: 520px;
+      background: #04070e;
+    }
+    .player-shell.fullscreen .player-frame-wrap {
+      flex: 1;
+      height: auto;
+    }
+    .player-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #070b14;
+    }
+    .player-hint {
+      padding: 10px 18px;
+      font-size: 12.5px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+      background: rgba(8, 13, 24, 0.72);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .popup-hero-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      background: linear-gradient(135deg, rgba(0, 229, 163, 0.2), rgba(56, 189, 248, 0.2));
+      border: 1px solid rgba(0, 229, 163, 0.4);
+    }
+
+    @media (max-width: 920px) {
+      .auth-grid, .order-grid, .terminal-grid, .feature-grid, .tools-grid, .plans-grid, .two-col {
+        grid-template-columns: 1fr;
+      }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .pay-methods { grid-template-columns: 1fr; }
+      .hero-card h1 { font-size: 25px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Dynamic Live Trading Candlestick Background -->
+  <canvas id="tradingBg" aria-hidden="true"></canvas>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <div class="app-layer">
+    <!-- Live Market Pulse Ticker -->
+    <div class="ticker-strip" id="topTicker"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. AUTHENTICATION / LANDING VIEW                                      -->
+    <!-- ===================================================================== -->
+    <section id="authSection" class="landing-wrap hidden">
+      <header class="landing-nav glass">
+        <div class="brand">
+          <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="mkGrad1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#00e5a3"/>
+                <stop offset="55%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#f5b942"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="60" height="60" rx="16" fill="#070c17" stroke="url(#mkGrad1)" stroke-width="2.5"/>
+            <line x1="17" y1="18" x2="17" y2="48" stroke="#00e5a3" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="13.5" y="26" width="7" height="16" rx="2" fill="#00e5a3"/>
+            <line x1="30" y1="14" x2="30" y2="46" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="26.5" y="20" width="7" height="18" rx="2" fill="#38bdf8"/>
+            <path d="M41 46V17l9 9" fill="none" stroke="#f5b942" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="50" cy="26" r="2.6" fill="#f5b942"/>
+          </svg>
+          <div>
+            <div class="brand-title js-brand">APEX QUANTUM STUDIO</div>
+            <div class="brand-sub">Institutional AI Trading &amp; Quantum Signal Hub</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span class="pill ok"><span class="live-dot"></span>LIVE AI ENGINE</span>
+          <span class="pill">VIP TERMINAL</span>
+        </div>
+      </header>
+
+      <div class="auth-grid">
+        <div class="hero-card glass">
+          <span class="pill ok">ALL-IN-ONE AI TRADING STUDIO</span>
+          <h1>একটি প্রফেশনাল স্টুডিওতে <span class="hero-gradient">৫টি AI ট্রেডিং ইঞ্জিন</span> ও লাইভ সিগন্যাল</h1>
+          <p>আলাদা আলাদা লিংক বা পাসওয়ার্ড হারানোর ঝামেলা ছাড়াই লগইন ও প্রিমিয়াম এক্সেস নিয়ে সরাসরি এক স্টুডিওর ভেতর থেকে সব AI টুল ও সিগন্যাল ব্যবহার করুন।</p>
+
+          <div class="feature-grid">
+            <div class="feat-box">
+              <div class="feat-ico">◈</div>
+              <b>৫টি AI ইঞ্জিন এক জায়গায়</b>
+              <small>Quantum AI Suite, TWS Live AI এবং ৩টি প্রিমিয়াম ওয়েব AI সরাসরি স্টুডিওতে চলবে।</small>
+            </div>
+            <div class="feat-box">
+              <div class="feat-ico">📡</div>
+              <b>লাইভ চার্ট ও সিগন্যাল</b>
+              <small>ইন্টারঅ্যাক্টিভ ক্যান্ডেলস্টিক চার্ট, ২৩+ OTC/Forex পেয়ার ও Telegram অ্যালার্ট।</small>
+            </div>
+            <div class="feat-box">
+              <div class="feat-ico">🧠</div>
+              <b>AI চার্ট অ্যানালাইজার</b>
+              <small>চার্ট স্ক্রিনশট আপলোড করে Quantum Scalper ও Price Action অ্যানালাইসিস।</small>
+            </div>
+            <div class="feat-box">
+              <div class="feat-ico">🔐</div>
+              <b>প্রিমিয়াম টাইম-লক এক্সেস</b>
+              <small>লগইন ও প্রিমিয়াম এক্সেস চালু হলেই পাসওয়ার্ড, বাকি সময় ও ইন-স্টুডিও প্লেয়ার আনলক হবে।</small>
+            </div>
+          </div>
+
+          <div id="publicPlansPreview"></div>
+        </div>
+
+        <div class="auth-card glass">
+          <div class="tabs">
+            <button class="tab-btn active" id="tabLoginBtn" type="button">লগইন করুন</button>
+            <button class="tab-btn" id="tabRegBtn" type="button">নতুন অ্যাকাউন্ট</button>
+          </div>
+
+          <div id="authAlert" class="alert hidden"></div>
+
+          <form id="loginForm">
+            <div class="field">
+              <label for="lUsername">ইউজারনেম (Username)</label>
+              <input class="input" id="lUsername" type="text" placeholder="your_username" autocomplete="username" required>
+            </div>
+            <div class="field">
+              <label for="lPassword">পাসওয়ার্ড (Password)</label>
+              <input class="input" id="lPassword" type="password" placeholder="••••••••" autocomplete="current-password" required>
+            </div>
+            <button class="btn primary full" id="loginSubmitBtn" type="submit">লগইন করুন</button>
+          </form>
+
+          <form id="regForm" class="hidden">
+            <div class="field">
+              <label for="rFullName">আপনার পূর্ণ নাম (Full Name)</label>
+              <input class="input" id="rFullName" type="text" placeholder="যেমন: Rahim Uddin" required>
+            </div>
+            <div class="field">
+              <label for="rUsername">ইউজারনেম (ইংরেজিতে, স্পেস ছাড়া)</label>
+              <input class="input" id="rUsername" type="text" placeholder="rahim_01" required>
+            </div>
+            <div class="field">
+              <label for="rTelegram">টেলিগ্রাম ইউজারনেম</label>
+              <input class="input" id="rTelegram" type="text" placeholder="@your_telegram" required>
+            </div>
+            <div class="field">
+              <label for="rPassword">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+              <input class="input" id="rPassword" type="password" placeholder="••••••••" autocomplete="new-password" required>
+            </div>
+            <button class="btn primary full" id="regSubmitBtn" type="submit">অ্যাকাউন্ট তৈরি করুন</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. LOGGED-IN ORDER & PAYMENT VIEW (bKash / Nagad / Telegram)          -->
+    <!-- ===================================================================== -->
+    <section id="orderSection" class="order-wrap hidden">
+      <header class="topbar glass">
+        <div class="brand">
+          <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="mkGrad2" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#00e5a3"/>
+                <stop offset="55%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#f5b942"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="60" height="60" rx="16" fill="#070c17" stroke="url(#mkGrad2)" stroke-width="2.5"/>
+            <line x1="17" y1="18" x2="17" y2="48" stroke="#00e5a3" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="13.5" y="26" width="7" height="16" rx="2" fill="#00e5a3"/>
+            <line x1="30" y1="14" x2="30" y2="46" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="26.5" y="20" width="7" height="18" rx="2" fill="#38bdf8"/>
+            <path d="M41 46V17l9 9" fill="none" stroke="#f5b942" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="50" cy="26" r="2.6" fill="#f5b942"/>
+          </svg>
+          <div>
+            <div class="brand-title js-brand">APEX QUANTUM STUDIO</div>
+            <div class="brand-sub">স্বাগতম, <b id="orderUserName">User</b> (<span id="orderUserHandle">@user</span>)</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="pill warn" id="accessStatusPill">এক্সেস অ্যাক্টিভ নেই</span>
+          <button class="btn danger sm" id="orderLogoutBtn" type="button">লগআউট</button>
+        </div>
+      </header>
+
+      <div id="orderNoticeBox" class="alert ok hidden"></div>
+
+      <div class="order-grid">
+        <div class="glass card-pad">
+          <h2>এক্সেস অর্ডার ও পেমেন্ট</h2>
+          <p class="card-sub">প্যাকেজ সিলেক্ট করে বিকাশ (bKash) বা নগদ (Nagad)-এ পেমেন্ট সম্পন্ন করুন এবং তথ্য দিন।</p>
+
+          <div id="orderAlert" class="alert hidden"></div>
+
+          <form id="orderForm">
+            <label style="display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:8px;">১. সময়কাল / প্যাকেজ সিলেক্ট করুন</label>
+            <div id="plansContainer" class="plans-grid"></div>
+            <div id="priceNoteBox" class="alert ok hidden" style="margin-bottom:14px;"></div>
+
+            <label style="display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:8px;">২. পেমেন্ট মাধ্যম সিলেক্ট করুন</label>
+            <div class="pay-methods" id="orderPayMethods">
+              <button class="pay-opt" type="button" data-method="bkash">
+                <span class="pay-badge bkash">bKash</span>
+                <small>বিকাশ পেমেন্ট</small>
+              </button>
+              <button class="pay-opt" type="button" data-method="nagad">
+                <span class="pay-badge nagad">Nagad</span>
+                <small>নগদ পেমেন্ট</small>
+              </button>
+              <button class="pay-opt" type="button" data-method="telegram">
+                <span class="pay-badge telegram">Telegram</span>
+                <small>সরাসরি অর্ডার</small>
+              </button>
+            </div>
+
+            <div class="pay-detail-box" id="orderPayDetailBox"></div>
+
+            <div id="orderPayInputs" class="two-col hidden">
+              <div class="field">
+                <label for="oPayNumber">আপনার বিকাশ / নগদ নাম্বার (Sender)</label>
+                <input class="input mono" id="oPayNumber" type="text" placeholder="01XXXXXXXXX">
+              </div>
+              <div class="field">
+                <label for="oTrxId">Transaction ID (TrxID)</label>
+                <input class="input mono" id="oTrxId" type="text" placeholder="যেমন: BKA9X2M7Q">
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div class="field">
+                <label for="oTelegram">টেলিগ্রাম ইউজারনেম</label>
+                <input class="input" id="oTelegram" type="text" placeholder="@your_telegram" required>
+              </div>
+              <div class="field">
+                <label for="oUserCount">ডিভাইস / ইউজার সংখ্যা</label>
+                <input class="input" id="oUserCount" type="text" value="1" placeholder="1">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="oNote">অতিরিক্ত নোট (ঐচ্ছিক)</label>
+              <textarea class="input" id="oNote" rows="2" placeholder="পেমেন্ট বা এক্সেস সম্পর্কে কিছু লিখতে চাইলে..."></textarea>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn primary" style="flex:1;" id="submitOrderBtn" type="submit">অর্ডার সাবমিট করুন</button>
+              <a class="btn hidden" id="contactAdminTgBtn" target="_blank" rel="noopener">✈ অ্যাডমিনকে মেসেজ দিন</a>
+            </div>
+          </form>
+        </div>
+
+        <div class="glass card-pad">
+          <h2>আপনার অর্ডার স্ট্যাটাস</h2>
+          <p class="card-sub">অ্যাডমিন পেমেন্ট যাচাই করে অনুমোদন করলেই এই পেজ স্বয়ংক্রিয়ভাবে স্টুডিও আনলক করবে।</p>
+          <div id="ordersHistory" class="orders-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. UNIFIED ACTIVE STUDIO WORKSPACE (100% NATIVE, ZERO IFRAMES)        -->
+    <!-- ===================================================================== -->
+    <section id="studioSection" class="studio-wrap hidden">
+      <header class="studio-header glass">
+        <div class="brand">
+          <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="mkGrad3" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#00e5a3"/>
+                <stop offset="55%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#f5b942"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="60" height="60" rx="16" fill="#070c17" stroke="url(#mkGrad3)" stroke-width="2.5"/>
+            <line x1="17" y1="18" x2="17" y2="48" stroke="#00e5a3" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="13.5" y="26" width="7" height="16" rx="2" fill="#00e5a3"/>
+            <line x1="30" y1="14" x2="30" y2="46" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="26.5" y="20" width="7" height="18" rx="2" fill="#38bdf8"/>
+            <path d="M41 46V17l9 9" fill="none" stroke="#f5b942" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="50" cy="26" r="2.6" fill="#f5b942"/>
+          </svg>
+          <div>
+            <div class="brand-title js-brand">APEX QUANTUM STUDIO</div>
+            <div class="brand-sub"><span id="studioUserLabel">@user</span> · Verified Session</div>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="timer-pill">
+            <span class="live-dot"></span>
+            <span class="mono" id="countdownText">বাকি: --:--:--</span>
+          </div>
+          <button class="btn sm" id="soundToggleBtn" type="button" title="সাউন্ড চালু/বন্ধ">🔊 সাউন্ড</button>
+          <button class="btn gold sm" id="openRenewModalBtn" type="button">+ সময় বাড়ান</button>
+          <button class="btn danger sm" id="studioLogoutBtn" type="button">লগআউট</button>
+        </div>
+      </header>
+
+      <div id="studioNoticeBox" class="alert ok hidden"></div>
+
+      <nav class="studio-nav glass" id="studioNav"></nav>
+
+      <!-- VIEW: OVERVIEW -->
+      <div id="view-home" class="studio-view">
+        <div class="stats-row">
+          <div class="stat-box glass"><span>ACCOUNT STATUS</span><b class="up">ACTIVE · VERIFIED</b></div>
+          <div class="stat-box glass"><span>UNIFIED TOOLS</span><b id="moduleCountStat">4 Ready</b></div>
+          <div class="stat-box glass"><span>SESSION ENGINE</span><b style="color:var(--cyan)">NATIVE REAL-TIME</b></div>
+          <div class="stat-box glass"><span>ACCESS EXPIRES</span><b id="expiryDateStat" class="mono" style="font-size:14px;">--</b></div>
+        </div>
+
+        <div class="glass card-pad" style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <div>
+              <h2 style="margin:0;">বিল্ট-ইন AI স্টুডিও ইঞ্জিন (HTML AI Suite)</h2>
+              <p class="card-sub" style="margin:2px 0 0;">Quantum AI Suite ও TWS Live AI — সরাসরি এই ওয়েবসাইটের ভেতরে তাৎক্ষণিক ব্যবহার করুন।</p>
+            </div>
+            <span class="pill ok">Built-In Real-Time AI</span>
+          </div>
+          <div class="tools-grid" id="homeToolsGrid"></div>
+        </div>
+
+        <div id="externalVaultCard" class="glass card-pad hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <div>
+              <h2 style="margin:0;">প্রিমিয়াম ওয়েব AI টার্মিনালসমূহ (ওয়েবসাইটের ভেতরেই প্লে করুন)</h2>
+              <p class="card-sub" style="margin:2px 0 0;">এক্সেস থাকাকালীন সময় পর্যন্ত সরাসরি এখানেই প্লে করুন — প্রয়োজনে পাসওয়ার্ড কপি করুন।</p>
+            </div>
+            <span class="pill warn" id="vaultTimeBadge">Active Timer</span>
+          </div>
+          <div class="tools-grid" id="externalVaultGrid"></div>
+        </div>
+      </div>
+
+      <!-- VIEW: LIVE SIGNAL TERMINAL -->
+      <div id="view-live-signal" class="studio-view hidden">
+        <div class="terminal-grid">
+          <div class="glass card-pad">
+            <div class="chart-shell">
+              <div class="chart-bar">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <b class="display" id="chartPairTitle" style="font-size:17px;">EUR/USD</b>
+                  <span class="pill ok" id="chartLivePrice">1.09542</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="pill" id="chartTfBadge">1M</span>
+                  <span class="pill ok"><span class="live-dot"></span>LIVE FEED</span>
+                </div>
+              </div>
+              <canvas id="liveChartCanvas"></canvas>
+            </div>
+
+            <div style="margin-top:16px;">
+              <h3 style="margin:0 0 10px;font-size:16px;">সাম্প্রতিক সিগন্যাল হিস্ট্রি</h3>
+              <div id="signalHistoryBox"></div>
+            </div>
+          </div>
+
+          <div class="glass card-pad">
+            <h2>লাইভ সিগন্যাল জেনারেটর</h2>
+            <p class="card-sub">মার্কেট পেয়ার এবং টাইমফ্রেম বেছে নিয়ে সিগন্যাল নিন।</p>
+
+            <label style="display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px;">টাইমফ্রেম (Timeframe)</label>
+            <div class="tf-row" id="liveTfRow"></div>
+
+            <div class="field">
+              <label for="livePairSelect">মার্কেট পেয়ার (Forex &amp; OTC)</label>
+              <select class="input" id="livePairSelect"></select>
+            </div>
+
+            <button class="btn primary full" id="generateLiveSigBtn" type="button">⚡ সিগন্যাল জেনারেট করুন</button>
+
+            <div id="liveSigOutput" class="signal-result hidden"></div>
+
+            <hr style="border:0;border-top:1px solid var(--line);margin:18px 0;">
+
+            <div class="switch-row">
+              <div>
+                <b style="font-size:14px;">Telegram অটো সিগন্যাল</b>
+                <div style="font-size:11.5px;color:var(--muted);">জেনারেট হওয়া সিগন্যাল বটে পাঠান</div>
+              </div>
+              <button class="sw" id="tgEnableSw" type="button" aria-label="Toggle Telegram"></button>
+            </div>
+
+            <div id="tgConfigFields" class="hidden" style="margin-top:10px;">
+              <div class="field">
+                <label for="tgBotToken">Telegram Bot Token</label>
+                <input class="input mono" id="tgBotToken" type="text" placeholder="123456:ABC-DEF...">
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="tgChatId">Telegram Chat ID</label>
+                <input class="input mono" id="tgChatId" type="text" placeholder="-100123456789">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW: AI CHART ANALYZER -->
+      <div id="view-ai-analyzer" class="studio-view hidden">
+        <div class="terminal-grid">
+          <div class="glass card-pad">
+            <h2>AI চার্ট স্ক্রিনশট অ্যানালাইজার</h2>
+            <p class="card-sub">Quotex, TradingView বা MT5 চার্টের স্ক্রিনশট আপলোড করুন।</p>
+
+            <label style="display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px;">টাইমফ্রেম</label>
+            <div class="tf-row" id="aiTfRow"></div>
+
+            <label class="dropzone" id="aiDropzone">
+              <input type="file" id="aiFileInput" accept="image/*" hidden>
+              <div id="aiDropLabel">
+                <div style="font-size:30px;margin-bottom:6px;">📊</div>
+                <b>চার্ট স্ক্রিনশট আপলোড করতে ক্লিক করুন</b>
+                <div style="font-size:12px;color:var(--muted);margin-top:4px;">PNG, JPG বা WEBP ফরম্যাট সাপোর্টেড</div>
+              </div>
+            </label>
+
+            <div class="field">
+              <label for="aiStrategy">অ্যানালাইসিস স্ট্র্যাটেজি</label>
+              <select class="input" id="aiStrategy">
+                <option>Quantum Scalper AI</option>
+                <option>Institutional Trend Follow</option>
+                <option>Support &amp; Resistance Breakout</option>
+                <option>Candlestick Price Action</option>
+              </select>
+            </div>
+
+            <button class="btn primary full" id="runAiAnalyzeBtn" type="button">🧠 চার্ট বিশ্লেষণ শুরু করুন</button>
+          </div>
+
+          <div class="glass card-pad">
+            <h2>অ্যানালাইসিস ফলাফল</h2>
+            <p class="card-sub">ক্যান্ডেল প্যাটার্ন, মোমেন্টাম ও এন্ট্রি নির্দেশনা এখানে দেখাবে।</p>
+            <div id="aiResultBox" class="signal-result">
+              <div style="color:var(--muted);padding:34px 10px;">এখনো কোনো চার্ট স্ক্যান করা হয়নি। বাম পাশ থেকে স্ক্রিনশট দিয়ে বিশ্লেষণ শুরু করুন।</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW: FUTURE SIGNALS -->
+      <div id="view-future-signals" class="studio-view hidden">
+        <div class="glass card-pad">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+            <div>
+              <h2 style="margin:0;">ফিউচার সিগন্যাল শিডিউল (UTC+06:00)</h2>
+              <p class="card-sub" style="margin:2px 0 0;">আগামী মার্কেট এন্ট্রি টাইম ও ডিরেকশন তালিকা।</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn sm" id="copyFutureBtn" type="button">📋 সব কপি করুন</button>
+              <button class="btn primary sm" id="refreshFutureBtn" type="button">↻ নতুন তালিকা তৈরি</button>
+            </div>
+          </div>
+          <div id="futureSignalsList"></div>
+        </div>
+      </div>
+
+      <!-- VIEW: RISK & LOT MANAGER -->
+      <div id="view-risk-manager" class="studio-view hidden">
+        <div class="terminal-grid">
+          <div class="glass card-pad">
+            <h2>রিস্ক, লট ও মার্টিনগেল ক্যালকুলেটর</h2>
+            <p class="card-sub">প্রতিটি ট্রেডের নিরাপদ অ্যামাউন্ট ও স্টপ-লস হিসাব করুন।</p>
+
+            <div class="two-col">
+              <div class="field">
+                <label for="rmBalance">অ্যাকাউন্ট ব্যালেন্স ($)</label>
+                <input class="input mono" id="rmBalance" type="number" min="1" value="1000">
+              </div>
+              <div class="field">
+                <label for="rmPayout">ব্রোকার পে-আউট (%)</label>
+                <input class="input mono" id="rmPayout" type="number" min="50" max="98" value="85">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="rmRisk">প্রতি ট্রেডে রিস্ক: <b id="rmRiskLabel" class="up">2%</b></label>
+              <input id="rmRisk" type="range" min="0.5" max="10" step="0.5" value="2" style="width:100%;accent-color:var(--emerald);">
+            </div>
+
+            <div class="field">
+              <label for="rmSl">স্টপ লস (Pips - Forex এর জন্য)</label>
+              <input class="input mono" id="rmSl" type="number" min="1" value="20">
+            </div>
+
+            <div class="stats-row" style="grid-template-columns:repeat(3,1fr);margin-top:14px;margin-bottom:0;">
+              <div class="stat-box glass"><span>ট্রেড অ্যামাউন্ট</span><b id="rmTradeAmt" class="up mono">$20.00</b></div>
+              <div class="stat-box glass"><span>প্রস্তাবিত লট</span><b id="rmLotSize" class="mono">0.10</b></div>
+              <div class="stat-box glass"><span>সম্ভাব্য প্রফিট</span><b id="rmProfitEst" style="color:var(--gold)" class="mono">$17.00</b></div>
+            </div>
+          </div>
+
+          <div class="glass card-pad">
+            <h2>৩-স্টেপ রিকভারি (MTG) প্ল্যান</h2>
+            <p class="card-sub">ব্যালেন্স অনুযায়ী নিরাপদ স্টেপ-বাই-স্টেপ হিসাব।</p>
+            <div id="mtgStepsBox" style="margin-bottom:16px;"></div>
+
+            <div style="padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(8,13,24,0.75);">
+              <b style="display:block;margin-bottom:6px;color:var(--gold);">⚠ ক্যাপিটাল সুরক্ষার নিয়ম</b>
+              <ul style="margin:0;padding-left:18px;color:var(--muted);font-size:13px;">
+                <li>এক ট্রেডে মূলধনের ১–২% এর বেশি ঝুঁকি নেবেন না।</li>
+                <li>টানা ২–৩টি লসের পর মার্কেট থেকে বিরতি নিন।</li>
+                <li>রিভেঞ্জ ট্রেডিং এড়িয়ে চলুন এবং ডেইলি টার্গেট মেনে চলুন।</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW: TWS LIVE AI ENGINE (HTML 2) -->
+      <div id="view-tws-live-ai" class="studio-view hidden">
+        <div class="terminal-grid">
+          <div class="glass card-pad">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+              <div>
+                <h2 style="margin:0;">⚡ TWS LIVE AI ENGINE</h2>
+                <p class="card-sub" style="margin:2px 0 0;">২৩টি OTC ও মার্কেট পেয়ার · ১ মিনিট এক্সপায়ারি · UTC+06:00 সিগন্যাল</p>
+              </div>
+              <span class="pill ok">AI #2 · BUILT-IN</span>
+            </div>
+
+            <div class="field">
+              <label for="twsMarketSelect">মার্কেট পেয়ার নির্বাচন করুন (OTC &amp; Crypto)</label>
+              <select class="input" id="twsMarketSelect">
+                <option value="AXP-OTC">AXP-OTC</option>
+                <option value="USDBRL-OTC">USDBRL-OTC</option>
+                <option value="NZDUSD-OTC">NZDUSD-OTC</option>
+                <option value="USDTRY-OTC">USDTRY-OTC</option>
+                <option value="USDINR-OTC">USDINR-OTC</option>
+                <option value="USDBDT-OTC">USDBDT-OTC</option>
+                <option value="MSFT-OTC">MSFT-OTC</option>
+                <option value="INTEL-OTC">INTEL-OTC</option>
+                <option value="MCD-OTC">MCD-OTC</option>
+                <option value="USDJPY-OTC">USDJPY-OTC</option>
+                <option value="NZDCAD-OTC">NZDCAD-OTC</option>
+                <option value="NZDCHF-OTC">NZDCHF-OTC</option>
+                <option value="USDDZD-OTC">USDDZD-OTC</option>
+                <option value="PEPE-OTC">PEPE-OTC</option>
+                <option value="BTC CASH-OTC">BTC CASH-OTC</option>
+                <option value="AVALAANCE-OTC">AVALAANCE-OTC</option>
+                <option value="AXIE-OTC">AXIE-OTC</option>
+                <option value="POLKADOT-OTC">POLKADOT-OTC</option>
+                <option value="HAMSTER-OTC">HAMSTER-OTC</option>
+                <option value="LTC-OTC">LTC-OTC</option>
+                <option value="CHAINLINK-OTC">CHAINLINK-OTC</option>
+                <option value="ETH-OTC">ETH-OTC</option>
+                <option value="BEAM-OTC">BEAM-OTC</option>
+              </select>
+            </div>
+
+            <button class="btn primary full" id="twsGenerateBtn" type="button">⚡ GENERATE TWS AI SIGNAL</button>
+
+            <div id="twsCooldownBox" class="hidden" style="margin-top:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px;">
+                <span style="color:var(--gold);font-weight:700;" id="twsCooldownText">পরবর্তী সিগন্যাল: 120s</span>
+                <span class="mono" style="color:var(--muted);">120s Cooldown</span>
+              </div>
+              <div class="conf-bar" style="margin:0;"><i id="twsProgressBar" style="width:0%;"></i></div>
+            </div>
+
+            <hr style="border:0;border-top:1px solid var(--line);margin:18px 0;">
+
+            <div class="switch-row">
+              <div>
+                <b style="font-size:14px;">TWS Telegram Auto-Forward</b>
+                <div style="font-size:11.5px;color:var(--muted);">সিগন্যাল তৈরি হওয়ার সাথে সাথে Telegram-এ পাঠান</div>
+              </div>
+              <button class="sw" id="twsTgSw" type="button" aria-label="Toggle TWS Telegram"></button>
+            </div>
+            <div id="twsTgFields" class="hidden" style="margin-top:10px;">
+              <div class="field">
+                <label for="twsBotToken">Bot Token</label>
+                <input class="input mono" id="twsBotToken" type="text" placeholder="Enter Telegram Bot Token">
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="twsChatId">Chat ID</label>
+                <input class="input mono" id="twsChatId" type="text" placeholder="Enter Telegram Chat ID">
+              </div>
+            </div>
+          </div>
+
+          <div class="glass card-pad">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <h2 style="margin:0;">জেনারেটেড সিগন্যাল বক্স</h2>
+              <button class="btn sm" id="twsCopyBtn" type="button">📋 কপি করুন</button>
+            </div>
+            <div id="twsOutputBox" class="tws-signal-box">এখনো কোনো TWS AI সিগন্যাল তৈরি হয়নি। বাম পাশ থেকে মার্কেট বেছে GENERATE চাপুন।</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12.5px;color:var(--muted);">
+              <span id="twsMetaTime">Time: --</span>
+              <span id="twsMetaDir" style="font-weight:700;">Direction: --</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW: IN-STUDIO EMBEDDED WEB AI PLAYER (LINKS 1, 2, 3) -->
+      <div id="view-remote-player" class="studio-view hidden">
+        <div class="player-shell" id="remotePlayerShell">
+          <div class="player-topbar">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <b class="display" id="playerTitle" style="font-size:18px;">AI Terminal</b>
+                <span class="pill ok" id="playerTimePill">বাকি: --</span>
+              </div>
+              <div id="playerSubtitle" style="font-size:12px;color:var(--muted);margin-top:2px;"></div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div id="playerPassBar" class="player-pass-bar hidden">
+                <span class="mono" style="font-size:12px;color:var(--gold);">Pass: <b id="playerPassMask" data-hidden="1">••••••</b></span>
+                <button class="btn sm" id="playerPassToggleBtn" type="button">দেখুন</button>
+                <button class="btn sm gold" id="playerPassCopyBtn" type="button">কপি</button>
+              </div>
+              <button class="btn sm" id="playerReloadBtn" type="button">↻ রিলোড</button>
+              <button class="btn sm" id="playerFullscreenBtn" type="button">⛶ ফুলস্ক্রিন</button>
+              <a class="btn sm primary" id="playerExternalBtn" target="_blank" rel="noopener" href="#">নতুন ট্যাবে খুলুন ↗</a>
+            </div>
+          </div>
+
+          <div class="player-hint">
+            <span id="playerHintText">সরাসরি স্টুডিওর ভেতর থেকেই এই AI ব্যবহার করুন।</span>
+            <span style="color:var(--gold);">টিপস: পাসওয়ার্ড চাইলে উপরের "কপি" বাটনে ক্লিক করে পেস্ট করুন।</span>
+          </div>
+
+          <div class="player-frame-wrap">
+            <iframe class="player-frame" id="remoteAiFrame" title="Embedded AI Terminal" referrerpolicy="no-referrer" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ADMIN-CONFIGURABLE POPUP MODAL (PRE-LOGIN & POST-LOGIN) -->
+  <div id="studioPopupModal" class="modal-mask hidden" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+    <div class="modal-box glass" style="text-align:center;max-width:480px;">
+      <div class="popup-hero-icon" id="popupIcon">⚡</div>
+      <div id="popupBadge" class="pill ok" style="margin-bottom:10px;">NOTICE</div>
+      <h2 id="popupTitle" style="margin:0 0 10px;font-size:22px;">স্বাগতম</h2>
+      <div id="popupBody" style="color:var(--muted);white-space:pre-line;font-size:14.5px;line-height:1.65;margin-bottom:20px;"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <a id="popupLinkBtn" class="btn hidden" target="_blank" rel="noopener">ভিজিট করুন ↗</a>
+        <button id="popupCloseBtn" class="btn primary" type="button" style="min-width:150px;">বুঝেছি</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RENEW / EXTEND ACCESS MODAL -->
+  <div id="renewModal" class="modal-mask hidden">
+    <div class="modal-box glass">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:19px;">অতিরিক্ত সময় অর্ডার করুন</h2>
+        <button class="btn sm" id="closeRenewBtn" type="button">✕</button>
+      </div>
+      <div id="renewAlert" class="alert hidden"></div>
+      <form id="renewForm">
+        <div id="renewPlansContainer" class="plans-grid"></div>
+
+        <label style="display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:8px;">পেমেন্ট মাধ্যম</label>
+        <div class="pay-methods" id="renewPayMethods">
+          <button class="pay-opt" type="button" data-method="bkash"><span class="pay-badge bkash">bKash</span><small>বিকাশ</small></button>
+          <button class="pay-opt" type="button" data-method="nagad"><span class="pay-badge nagad">Nagad</span><small>নগদ</small></button>
+          <button class="pay-opt" type="button" data-method="telegram"><span class="pay-badge telegram">Telegram</span><small>সরাসরি</small></button>
+        </div>
+
+        <div class="pay-detail-box" id="renewPayDetailBox"></div>
+
+        <div id="renewPayInputs" class="two-col hidden">
+          <div class="field">
+            <label for="r2PayNumber">আপনার নাম্বার (Sender)</label>
+            <input class="input mono" id="r2PayNumber" type="text" placeholder="01XXXXXXXXX">
+          </div>
+          <div class="field">
+            <label for="r2TrxId">Transaction ID (TrxID)</label>
+            <input class="input mono" id="r2TrxId" type="text" placeholder="TrxID">
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <label for="r2Telegram">টেলিগ্রাম ইউজারনেম</label>
+            <input class="input" id="r2Telegram" type="text" required>
+          </div>
+          <div class="field">
+            <label for="r2UserCount">ডিভাইস সংখ্যা</label>
+            <input class="input" id="r2UserCount" type="text" value="1">
+          </div>
+        </div>
+        <div class="field">
+          <label for="r2Note">নোট (ঐচ্ছিক)</label>
+          <textarea class="input" id="r2Note" rows="2"></textarea>
+        </div>
+        <button class="btn primary full" type="submit">রিনিউ অর্ডার পাঠান</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => Array.from(document.querySelectorAll(s));
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+      const PAIRS = [
+        "EUR/USD", "GBP/USD", "USD/JPY", "AUD/CAD", "EUR/JPY", "USD/CHF",
+        "AXP-OTC", "USDBRL-OTC", "NZDUSD-OTC", "USDTRY-OTC", "USDINR-OTC",
+        "USDBDT-OTC", "MSFT-OTC", "INTEL-OTC", "MCD-OTC", "USDJPY-OTC",
+        "BTC-OTC", "ETH-OTC", "LTC-OTC", "PEPE-OTC"
+      ];
+      const TIMEFRAMES = ["1M", "5M", "10M", "15M", "1H"];
+
+      const state = {
+        user: null,
+        plans: [],
+        orders: [],
+        modules: [],
+        customApis: [],
+        apiConfig: { telegram_api_base: "https://api.telegram.org", signal_api_url: "" },
+        paymentInfo: { bkash_number: "", bkash_type: "", nagad_number: "", nagad_type: "", payment_instruction: "" },
+        selectedPlanId: null,
+        selectedRenewPlanId: null,
+        orderMethod: "",
+        renewMethod: "",
+        serverOffsetMs: 0,
+        activeView: "home",
+        activeRemoteSlug: "",
+        countdownTimer: null,
+        pollTimer: null,
+        soundOn: localStorage.getItem("mk_sound") !== "0",
+        liveTf: "1M",
+        aiTf: "1M",
+        signalHist: [],
+        aiFile: null,
+        futureList: []
+      };
+
+      // =========================================================================
+      // 1. ANIMATED TRADING CANDLESTICK BACKGROUND
+      // =========================================================================
+      function initTradingBackground() {
+        const canvas = $("#tradingBg");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let w = 0, h = 0, dpr = 1;
+        let candles = [];
+        let scrollOffset = 0;
+        let lastPrice = 100;
+        let tickTimer = 0;
+
+        function seedCandles(count) {
+          candles = [];
+          let p = 100;
+          for (let i = 0; i < count; i++) {
+            const delta = (Math.random() - 0.485) * 4.4;
+            const o = p;
+            const c = Math.max(40, Math.min(160, o + delta));
+            const hi = Math.max(o, c) + Math.random() * 2.8;
+            const lo = Math.min(o, c) - Math.random() * 2.8;
+            const vol = 0.25 + Math.random() * 0.75;
+            candles.push({ o, c, hi, lo, vol, targetC: c });
+            p = c;
+          }
+          lastPrice = p;
+        }
+
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = window.innerWidth;
+          h = window.innerHeight;
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const count = Math.max(26, Math.ceil(w / 32) + 6);
+          if (!candles.length) seedCandles(count);
+        }
+        window.addEventListener("resize", resize);
+        resize();
+
+        function drawFrame() {
+          ctx.clearRect(0, 0, w, h);
+
+          // Subtle coordinate grid
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.055)";
+          ctx.lineWidth = 1;
+          const gx = 90, gy = 70;
+          for (let x = 0; x < w; x += gx) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+          }
+          for (let y = 0; y < h; y += gy) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+          }
+
+          if (!reduced) {
+            scrollOffset += 0.35;
+            tickTimer += 1;
+            const active = candles[candles.length - 1];
+            if (active) {
+              if (tickTimer % 18 === 0) {
+                active.targetC = Math.max(42, Math.min(158, active.c + (Math.random() - 0.49) * 3.4));
+              }
+              active.c += (active.targetC - active.c) * 0.08;
+              active.hi = Math.max(active.hi, active.c + 0.4);
+              active.lo = Math.min(active.lo, active.c - 0.4);
+            }
+            if (scrollOffset >= 32) {
+              scrollOffset = 0;
+              candles.shift();
+              const prev = candles[candles.length - 1];
+              const o = prev ? prev.c : lastPrice;
+              const delta = (Math.random() - 0.485) * 4.2;
+              const c = Math.max(42, Math.min(158, o + delta));
+              candles.push({
+                o,
+                c,
+                hi: Math.max(o, c) + Math.random() * 2.5,
+                lo: Math.min(o, c) - Math.random() * 2.5,
+                vol: 0.25 + Math.random() * 0.75,
+                targetC: c
+              });
+              lastPrice = c;
+            }
+          }
+
+          // Compute price bounds
+          let minP = Infinity, maxP = -Infinity;
+          for (const cd of candles) {
+            if (cd.lo < minP) minP = cd.lo;
+            if (cd.hi > maxP) maxP = cd.hi;
+          }
+          const pad = Math.max(6, (maxP - minP) * 0.18);
+          minP -= pad; maxP += pad;
+          const mapY = (p) => h * 0.84 - ((p - minP) / (maxP - minP)) * (h * 0.66);
+
+          const step = 32;
+          // Volume bars at bottom
+          for (let i = 0; i < candles.length; i++) {
+            const cd = candles[i];
+            const x = i * step - scrollOffset;
+            const bull = cd.c >= cd.o;
+            const vh = cd.vol * h * 0.11;
+            ctx.fillStyle = bull ? "rgba(0, 229, 163, 0.09)" : "rgba(255, 77, 109, 0.09)";
+            ctx.fillRect(x - 6, h - vh, 12, vh);
+          }
+
+          // EMA Smooth Trend Curve
+          ctx.beginPath();
+          let ema = candles[0] ? candles[0].c : 100;
+          for (let i = 0; i < candles.length; i++) {
+            const cd = candles[i];
+            ema = ema * 0.82 + cd.c * 0.18;
+            const x = i * step - scrollOffset;
+            const y = mapY(ema);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.24)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Candlesticks
+          for (let i = 0; i < candles.length; i++) {
+            const cd = candles[i];
+            const x = i * step - scrollOffset;
+            const bull = cd.c >= cd.o;
+            const yO = mapY(cd.o);
+            const yC = mapY(cd.c);
+            const yH = mapY(cd.hi);
+            const yL = mapY(cd.lo);
+            const color = bull ? "rgba(0, 229, 163, 0.34)" : "rgba(255, 77, 109, 0.32)";
+            const wick = bull ? "rgba(0, 229, 163, 0.28)" : "rgba(255, 77, 109, 0.26)";
+
+            ctx.strokeStyle = wick;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(x, yH);
+            ctx.lineTo(x, yL);
+            ctx.stroke();
+
+            const top = Math.min(yO, yC);
+            const bodyH = Math.max(3, Math.abs(yC - yO));
+            ctx.fillStyle = color;
+            ctx.fillRect(x - 5.5, top, 11, bodyH);
+          }
+
+          // Horizontal live price line
+          const latest = candles[candles.length - 1];
+          if (latest) {
+            const ly = mapY(latest.c);
+            ctx.setLineDash([5, 6]);
+            ctx.strokeStyle = latest.c >= latest.o ? "rgba(0, 229, 163, 0.3)" : "rgba(255, 77, 109, 0.3)";
+            ctx.beginPath();
+            ctx.moveTo(0, ly);
+            ctx.lineTo(w, ly);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          if (!reduced) requestAnimationFrame(drawFrame);
+        }
+        drawFrame();
+      }
+
+      // =========================================================================
+      // 2. TOP MARKET PULSE TICKER
+      // =========================================================================
+      const tickerData = [
+        { pair: "EUR/USD", price: 1.0954, chg: 0.14 },
+        { pair: "GBP/USD", price: 1.3121, chg: -0.08 },
+        { pair: "USD/JPY", price: 149.32, chg: 0.21 },
+        { pair: "BTC/USD", price: 96420.0, chg: 1.42 },
+        { pair: "USDBDT-OTC", price: 119.85, chg: 0.05 },
+        { pair: "AXP-OTC", price: 248.60, chg: -0.19 }
+      ];
+      function renderTicker() {
+        const box = $("#topTicker");
+        if (!box) return;
+        box.innerHTML = tickerData.map((t) => `
+          <div class="tick-item">
+            <span class="tick-pair">${t.pair}</span>
+            <span class="tick-price">${t.price > 1000 ? t.price.toFixed(1) : t.price.toFixed(4)}</span>
+            <span class="${t.chg >= 0 ? "up" : "dn"} mono">${t.chg >= 0 ? "+" : ""}${t.chg.toFixed(2)}%</span>
+          </div>
+        `).join("");
+      }
+      renderTicker();
+      setInterval(() => {
+        tickerData.forEach((t) => {
+          const step = t.price > 1000 ? (Math.random() - 0.49) * 35 : t.price > 50 ? (Math.random() - 0.49) * 0.08 : (Math.random() - 0.49) * 0.0005;
+          t.price = Math.max(0.1, t.price + step);
+          t.chg += (Math.random() - 0.5) * 0.06;
+        });
+        renderTicker();
+      }, 2200);
+
+      // =========================================================================
+      // 3. SOUND & HELPERS
+      // =========================================================================
+      let audioCtx = null;
+      function beep(freq = 660) {
+        if (!state.soundOn) return;
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.frequency.value = freq;
+          g.gain.value = 0.04;
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(); o.stop(audioCtx.currentTime + 0.08);
+        } catch {}
+      }
+
+      function showAlert(el, msg, type = "err") {
+        el.textContent = msg;
+        el.className = "alert " + type;
+        el.classList.remove("hidden");
+      }
+      function hideAlert(el) { el.classList.add("hidden"); }
+
+      async function api(url, opts = {}) {
+        try {
+          const res = await fetch(url, {
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+            ...opts
+          });
+          const data = await res.json().catch(() => ({}));
+          return { ok: res.ok, status: res.status, data };
+        } catch {
+          return { ok: false, status: 0, data: { error: `সার্ভারের সাথে সংযোগ করা যায়নি (${window.location.origin} দিয়ে ওপেন করুন)।` } };
+        }
+      }
+
+      function formatDuration(ms) {
+        if (ms <= 0) return "00:00:00";
+        const s = Math.floor(ms / 1000);
+        const d = Math.floor(s / 86400);
+        const h = Math.floor((s % 86400) / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        const pad = (n) => (n < 10 ? "0" + n : "" + n);
+        return d > 0 ? `${d}d ${pad(h)}:${pad(m)}:${pad(sec)}` : `${pad(h)}:${pad(m)}:${pad(sec)}`;
+      }
+      function formatDate(ms) { return ms ? new Date(ms).toLocaleString() : "--"; }
+      function tgLink(h) {
+        if (!h) return "";
+        if (h.startsWith("http://") || h.startsWith("https://")) return h;
+        return "https://t.me/" + h.replace(/^@/, "");
+      }
+      function setBrand(name) {
+        const b = name || "APEX QUANTUM STUDIO";
+        document.title = b;
+        $$(".js-brand").forEach((el) => { el.textContent = b; });
+      }
+
+      function safeExternalUrl(u) {
+        const s = String(u || "").trim();
+        if (!s) return "";
+        if (s.startsWith("https://") || s.startsWith("http://")) return s;
+        if (s.startsWith("t.me/") || s.startsWith("@")) return tgLink(s);
+        return "";
+      }
+
+      function maybeShowPopup(kind, cfg, forceShow = false) {
+        if (!cfg || !cfg.enabled) return;
+        if (!cfg.title && !cfg.body) return;
+        const ver = String(cfg.version || "1");
+        const key = `aq_popup_${kind}_${ver}`;
+        if (!forceShow && sessionStorage.getItem(key) === "1") return;
+        sessionStorage.setItem(key, "1");
+
+        $("#popupIcon").textContent = kind === "pre" ? "🛡️" : "⚡";
+        $("#popupBadge").textContent = cfg.badge || (kind === "pre" ? "NOTICE" : "VIP ACCESS");
+        $("#popupTitle").textContent = cfg.title || "";
+        $("#popupBody").textContent = cfg.body || "";
+        $("#popupCloseBtn").textContent = cfg.btn_text || "বুঝেছি";
+
+        const linkUrl = safeExternalUrl(cfg.link_url);
+        const linkBtn = $("#popupLinkBtn");
+        if (linkUrl) {
+          linkBtn.href = linkUrl;
+          linkBtn.textContent = cfg.link_text || "বিস্তারিত দেখুন ↗";
+          linkBtn.classList.remove("hidden");
+        } else {
+          linkBtn.classList.add("hidden");
+        }
+        $("#studioPopupModal").classList.remove("hidden");
+      }
+      $("#popupCloseBtn").onclick = () => $("#studioPopupModal").classList.add("hidden");
+      function stopTimers() {
+        if (state.countdownTimer) { clearInterval(state.countdownTimer); state.countdownTimer = null; }
+        if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+      }
+      function showSection(name) {
+        $("#authSection").classList.toggle("hidden", name !== "auth");
+        $("#orderSection").classList.toggle("hidden", name !== "order");
+        $("#studioSection").classList.toggle("hidden", name !== "studio");
+      }
+
+      // =========================================================================
+      // 4. PLANS & PAYMENT METHOD RENDERING (bKash / Nagad / Telegram)
+      // =========================================================================
+      function renderPlans(container, plans, selectedId, onSelect) {
+        container.innerHTML = "";
+        plans.forEach((p) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "plan-card" + (p.id === selectedId ? " selected" : "");
+          btn.innerHTML = `
+            <span class="plan-title">${esc(p.title_bn)}</span>
+            <span class="plan-en">${esc(p.title_en)}</span>
+            <span class="plan-price">${p.price_text ? esc(p.price_text) : ""}</span>
+          `;
+          btn.onclick = () => onSelect(p.id);
+          container.appendChild(btn);
+        });
+      }
+
+      function renderPublicPreview(plans, priceNote) {
+        const box = $("#publicPlansPreview");
+        if (!plans || !plans.length) { box.innerHTML = ""; return; }
+        box.innerHTML = `
+          <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:8px;">উপলব্ধ প্যাকেজসমূহ</div>
+          <div class="plans-grid">
+            ${plans.map((p) => `
+              <div class="plan-card" style="cursor:default;">
+                <span class="plan-title">${esc(p.title_bn)}</span>
+                <span class="plan-en">${esc(p.title_en)}</span>
+                <span class="plan-price">${esc(p.price_text)}</span>
+              </div>
+            `).join("")}
+          </div>
+          ${priceNote ? `<div style="font-size:12.5px;color:var(--gold);margin-top:4px;">${esc(priceNote)}</div>` : ""}
+        `;
+      }
+
+      function renderPayDetailBox(box, inputsWrap, method, payInfo) {
+        const info = payInfo || {};
+        if (!method) {
+          inputsWrap.classList.add("hidden");
+          box.innerHTML = `
+            <div style="font-size:13px;color:var(--cyan);font-weight:700;">🔒 পেমেন্ট মাধ্যম নির্বাচন করুন</div>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">পেমেন্ট নাম্বার ও নির্দেশনা দেখতে উপরে bKash, Nagad অথবা Telegram বাটনে ক্লিক করুন।</div>
+          `;
+          return;
+        }
+        if (method === "telegram") {
+          inputsWrap.classList.add("hidden");
+          box.innerHTML = `
+            <div style="font-size:13px;color:var(--cyan);font-weight:700;">✈ সরাসরি টেলিগ্রাম অর্ডার</div>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">আপনার টেলিগ্রাম ইউজারনেম দিয়ে অর্ডার পাঠান এবং অ্যাডমিনের সাথে কথা বলে এক্সেস চালু করুন।</div>
+          `;
+          return;
+        }
+        inputsWrap.classList.remove("hidden");
+        const isBkash = method === "bkash";
+        const num = isBkash ? (info.bkash_number || "").trim() : (info.nagad_number || "").trim();
+        const typeText = isBkash ? (info.bkash_type || "").trim() : (info.nagad_type || "").trim();
+        const label = isBkash ? "বিকাশ (bKash)" : "নগদ (Nagad)";
+        const cls = isBkash ? "bkash" : "nagad";
+
+        if (num) {
+          box.innerHTML = `
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="pay-badge ${cls}">${label}</span>
+              ${typeText ? `<span class="pill">${esc(typeText)}</span>` : ""}
+            </div>
+            <div class="pay-num-row">
+              <div class="pay-num">${esc(num)}</div>
+              <button class="btn sm primary js-copy-paynum" type="button">📋 নাম্বার কপি করুন</button>
+            </div>
+            ${info.payment_instruction ? `<div style="font-size:12px;color:var(--gold);margin-top:8px;">${esc(info.payment_instruction)}</div>` : ""}
+          `;
+          const copyBtn = box.querySelector(".js-copy-paynum");
+          copyBtn.onclick = async () => {
+            try {
+              await navigator.clipboard.writeText(num);
+              copyBtn.textContent = "✓ কপি হয়েছে";
+              setTimeout(() => { copyBtn.textContent = "📋 নাম্বার কপি করুন"; }, 1400);
+            } catch {}
+          };
+        } else {
+          box.innerHTML = `
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="pay-badge ${cls}">${label}</span>
+              <span class="pill warn">নাম্বার অ্যাডমিন সেট করেননি</span>
+            </div>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:8px;">
+              অ্যাডমিন প্যানেল থেকে এখনো ${label} নাম্বার যুক্ত করা হয়নি। আপনি চাইলে অর্ডার সাবমিট করে টেলিগ্রামে অ্যাডমিনের সাথে যোগাযোগ করতে পারেন।
+            </div>
+          `;
+        }
+      }
+
+      function setupPaySelector(containerSel, detailSel, inputsSel, getMethod, setMethod) {
+        const container = $(containerSel);
+        container.querySelectorAll(".pay-opt").forEach((btn) => {
+          btn.onclick = () => {
+            setMethod(btn.dataset.method);
+            container.querySelectorAll(".pay-opt").forEach((b) => b.classList.toggle("active", b === btn));
+            renderPayDetailBox($(detailSel), $(inputsSel), getMethod(), state.paymentInfo);
+          };
+        });
+      }
+
+      function renderOrdersHistory(orders) {
+        const box = $("#ordersHistory");
+        if (!orders || !orders.length) {
+          box.innerHTML = `<div class="order-item"><div class="order-meta">এখনো কোনো অর্ডার পাঠানো হয়নি। বাম পাশ থেকে প্যাকেজ ও পেমেন্ট মাধ্যম সিলেক্ট করে অর্ডার পাঠান।</div></div>`;
+          return;
+        }
+        box.innerHTML = orders.map((o) => {
+          const pillCls = o.status === "approved" ? "ok" : o.status === "rejected" ? "bad" : "warn";
+          const statusBn = o.status === "approved" ? "অনুমোদিত ✓" : o.status === "rejected" ? "বাতিল" : "অপেক্ষমাণ...";
+          const pm = (o.payment_method || "bkash").toLowerCase();
+          const pmCls = pm === "bkash" ? "bkash" : pm === "nagad" ? "nagad" : "";
+          const pmLabel = pm === "bkash" ? "bKash" : pm === "nagad" ? "Nagad" : "Telegram";
+          return `
+            <div class="order-item">
+              <div class="order-top">
+                <b>#${o.id} · ${esc(o.plan_title)}</b>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <span class="pill ${pmCls}">${pmLabel}</span>
+                  <span class="pill ${pillCls}">${statusBn}</span>
+                </div>
+              </div>
+              ${o.payment_number || o.transaction_id ? `
+                <div class="order-meta mono" style="color:#e2e8f0;">
+                  Sender: ${esc(o.payment_number || "-")} · TrxID: ${esc(o.transaction_id || "-")}
+                </div>
+              ` : ""}
+              <div class="order-meta">Telegram: ${esc(o.telegram_username)} · ডিভাইস: ${esc(o.user_count)}</div>
+              ${o.granted_minutes ? `<div class="order-meta up">দেওয়া সময়: ${o.granted_minutes} মিনিট</div>` : ""}
+              ${o.admin_note ? `<div class="order-meta" style="color:var(--gold)">অ্যাডমিন নোট: ${esc(o.admin_note)}</div>` : ""}
+              <div class="order-meta">সময়: ${formatDate(o.created_at)}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // =========================================================================
+      // 5. UNIFIED STUDIO NATIVE TOOLS (LIVE CHART, ANALYZER, FUTURE, RISK)
+      // =========================================================================
+      let chartAnimStarted = false;
+      let chartSeries = [];
+      let chartBasePrice = 1.0954;
+
+      function seedLiveChart(pair) {
+        chartBasePrice = pair.includes("JPY") ? 149.25 : pair.includes("BTC") ? 96420 : pair.includes("BDT") ? 119.8 : 1.0954;
+        const stepScale = chartBasePrice > 1000 ? 110 : chartBasePrice > 50 ? 0.14 : 0.0007;
+        chartSeries = [];
+        let p = chartBasePrice;
+        for (let i = 0; i < 34; i++) {
+          const d = (Math.random() - 0.49) * stepScale;
+          const o = p;
+          const c = o + d;
+          chartSeries.push({
+            o,
+            c,
+            hi: Math.max(o, c) + Math.random() * stepScale * 0.55,
+            lo: Math.min(o, c) - Math.random() * stepScale * 0.55
+          });
+          p = c;
+        }
+        updatePriceLabel(p);
+      }
+
+      function updatePriceLabel(p) {
+        const el = $("#chartLivePrice");
+        if (!el) return;
+        el.textContent = p > 1000 ? p.toFixed(2) : p > 50 ? p.toFixed(3) : p.toFixed(5);
+      }
+
+      function startLiveChartLoop() {
+        if (chartAnimStarted) return;
+        chartAnimStarted = true;
+        const canvas = $("#liveChartCanvas");
+
+        setInterval(() => {
+          if (state.activeView !== "live-signal" || $("#studioSection").classList.contains("hidden")) return;
+          if (!chartSeries.length) return;
+          const last = chartSeries[chartSeries.length - 1];
+          const scale = chartBasePrice > 1000 ? 45 : chartBasePrice > 50 ? 0.06 : 0.00028;
+          last.c += (Math.random() - 0.49) * scale;
+          last.hi = Math.max(last.hi, last.c);
+          last.lo = Math.min(last.lo, last.c);
+          updatePriceLabel(last.c);
+
+          if (Math.random() < 0.2) {
+            const o = last.c;
+            const c = o + (Math.random() - 0.49) * scale * 1.4;
+            chartSeries.shift();
+            chartSeries.push({ o, c, hi: Math.max(o, c) + scale * 0.4, lo: Math.min(o, c) - scale * 0.4 });
+          }
+          drawLiveChart(canvas);
+        }, 420);
+
+        window.addEventListener("resize", () => {
+          if (state.activeView === "live-signal") drawLiveChart(canvas);
+        });
+      }
+
+      function drawLiveChart(canvas) {
+        if (!canvas || !chartSeries.length) return;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(330 * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const w = rect.width, h = 330;
+        ctx.clearRect(0, 0, w, h);
+
+        // Grid
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+        ctx.lineWidth = 1;
+        for (let y = 30; y < h; y += 50) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        let minP = Infinity, maxP = -Infinity;
+        for (const c of chartSeries) {
+          if (c.lo < minP) minP = c.lo;
+          if (c.hi > maxP) maxP = c.hi;
+        }
+        const pad = Math.max(0.0002, (maxP - minP) * 0.16);
+        minP -= pad; maxP += pad;
+        const mapY = (p) => h - 22 - ((p - minP) / (maxP - minP)) * (h - 44);
+        const step = (w - 40) / chartSeries.length;
+
+        // Moving average
+        ctx.beginPath();
+        let ema = chartSeries[0].c;
+        chartSeries.forEach((cd, i) => {
+          ema = ema * 0.78 + cd.c * 0.22;
+          const x = 16 + i * step + step * 0.5;
+          const y = mapY(ema);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Candles
+        const bw = Math.max(5, Math.min(14, step * 0.58));
+        chartSeries.forEach((cd, i) => {
+          const x = 16 + i * step + step * 0.5;
+          const bull = cd.c >= cd.o;
+          const color = bull ? "#00e5a3" : "#ff4d6d";
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(x, mapY(cd.hi));
+          ctx.lineTo(x, mapY(cd.lo));
+          ctx.stroke();
+          const yO = mapY(cd.o), yC = mapY(cd.c);
+          ctx.fillStyle = color;
+          ctx.fillRect(x - bw / 2, Math.min(yO, yC), bw, Math.max(3, Math.abs(yC - yO)));
+        });
+
+        const latest = chartSeries[chartSeries.length - 1];
+        const ly = mapY(latest.c);
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = latest.c >= latest.o ? "rgba(0, 229, 163, 0.65)" : "rgba(255, 77, 109, 0.65)";
+        ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(w, ly); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      function initNativeTools() {
+        // Populate Pairs
+        $("#livePairSelect").innerHTML = PAIRS.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+        $("#livePairSelect").onchange = () => {
+          const p = $("#livePairSelect").value;
+          $("#chartPairTitle").textContent = p;
+          seedLiveChart(p);
+          drawLiveChart($("#liveChartCanvas"));
+        };
+        seedLiveChart(PAIRS[0]);
+        startLiveChartLoop();
+
+        // Timeframes
+        const buildTfs = (containerId, getVal, setVal, onPick) => {
+          const box = $(containerId);
+          box.innerHTML = "";
+          TIMEFRAMES.forEach((tf) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "tf-btn" + (tf === getVal() ? " active" : "");
+            b.textContent = tf;
+            b.onclick = () => {
+              setVal(tf);
+              box.querySelectorAll(".tf-btn").forEach((x) => x.classList.toggle("active", x === b));
+              beep(540);
+              if (onPick) onPick(tf);
+            };
+            box.appendChild(b);
+          });
+        };
+        buildTfs("#liveTfRow", () => state.liveTf, (v) => { state.liveTf = v; }, (v) => { $("#chartTfBadge").textContent = v; });
+        buildTfs("#aiTfRow", () => state.aiTf, (v) => { state.aiTf = v; });
+
+        // Sound toggle
+        const syncSoundBtn = () => {
+          $("#soundToggleBtn").textContent = state.soundOn ? "🔊 সাউন্ড" : "🔇 মিউট";
+        };
+        syncSoundBtn();
+        $("#soundToggleBtn").onclick = () => {
+          state.soundOn = !state.soundOn;
+          localStorage.setItem("mk_sound", state.soundOn ? "1" : "0");
+          syncSoundBtn();
+          beep(660);
+        };
+
+        // Telegram Signal Settings
+        const tgSw = $("#tgEnableSw");
+        const tgFields = $("#tgConfigFields");
+        const syncTg = () => {
+          const on = localStorage.getItem("mk_tg_on") === "1";
+          tgSw.classList.toggle("on", on);
+          tgFields.classList.toggle("hidden", !on);
+          $("#tgBotToken").value = localStorage.getItem("mk_tg_token") || "";
+          $("#tgChatId").value = localStorage.getItem("mk_tg_chat") || "";
+        };
+        syncTg();
+        tgSw.onclick = () => {
+          const next = localStorage.getItem("mk_tg_on") !== "1";
+          localStorage.setItem("mk_tg_on", next ? "1" : "0");
+          syncTg();
+        };
+        $("#tgBotToken").onchange = (e) => localStorage.setItem("mk_tg_token", e.target.value.trim());
+        $("#tgChatId").onchange = (e) => localStorage.setItem("mk_tg_chat", e.target.value.trim());
+
+        // Generate Live Signal
+        const pad2 = (n) => (n < 10 ? "0" + n : "" + n);
+        const hhmm = (d) => pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+        let sigCountdownIv = null;
+
+        $("#generateLiveSigBtn").onclick = () => {
+          const btn = $("#generateLiveSigBtn");
+          const out = $("#liveSigOutput");
+          const pair = $("#livePairSelect").value;
+          btn.disabled = true;
+          out.classList.remove("hidden");
+          out.innerHTML = `<div style="color:var(--cyan);font-weight:700;">📡 মার্কেট অর্ডার-ফ্লো স্ক্যান হচ্ছে...</div>`;
+          if (sigCountdownIv) clearInterval(sigCountdownIv);
+
+          setTimeout(async () => {
+            const dir = Math.random() < 0.52 ? "CALL" : "PUT";
+            const conf = Math.round(74 + Math.random() * 20);
+            const entry = new Date(Date.now() + 60000);
+            entry.setSeconds(0);
+            const entryStr = hhmm(entry);
+            const isCall = dir === "CALL";
+
+            out.innerHTML = `
+              <div class="sig-dir ${isCall ? "up" : "dn"}">${isCall ? "▲ CALL" : "▼ PUT"}</div>
+              <div style="margin-top:6px;font-weight:700;">${esc(pair)} · ${esc(state.liveTf)} · এন্ট্রি ${entryStr}</div>
+              <div class="conf-bar"><i style="width:${conf}%"></i></div>
+              <div style="font-size:13px;color:var(--muted);">কনফিডেন্স: <b style="color:var(--text)">${conf}%</b></div>
+              <div class="mono" id="sigEntryCd" style="margin-top:8px;font-size:16px;color:var(--gold);font-weight:700;"></div>
+            `;
+            btn.disabled = false;
+            beep(880);
+
+            state.signalHist.unshift({ pair, tf: state.liveTf, dir, conf, entry: entryStr });
+            state.signalHist = state.signalHist.slice(0, 8);
+            renderSignalHistory();
+
+            sigCountdownIv = setInterval(() => {
+              const rem = Math.max(0, Math.round((entry.getTime() - Date.now()) / 1000));
+              const el = $("#sigEntryCd");
+              if (!el) { clearInterval(sigCountdownIv); return; }
+              el.textContent = rem > 0 ? `এন্ট্রি হতে বাকি: ${rem} সেকেন্ড` : "⚡ এখনই এন্ট্রি নিন!";
+              if (rem === 0) clearInterval(sigCountdownIv);
+            }, 500);
+
+            // Optional Telegram Send
+            if (localStorage.getItem("mk_tg_on") === "1") {
+              const token = $("#tgBotToken").value.trim();
+              const chat = $("#tgChatId").value.trim();
+              if (token && chat) {
+                const msg = `APEX QUANTUM STUDIO SIGNAL\nPair: ${pair}\nTimeframe: ${state.liveTf}\nEntry: ${entryStr}\nDirection: ${dir}\nConfidence: ${conf}%`;
+                const tgBase = (state.apiConfig?.telegram_api_base || "https://api.telegram.org").replace(/\/+$/, "");
+                fetch(`${tgBase}/bot${token}/sendMessage`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ chat_id: chat, text: msg })
+                }).catch(() => {});
+              }
+            }
+          }, 1200);
+        };
+
+        function renderSignalHistory() {
+          const box = $("#signalHistoryBox");
+          if (!state.signalHist.length) {
+            box.innerHTML = `<div class="sig-row" style="color:var(--muted);">এখনো কোনো সিগন্যাল জেনারেট করা হয়নি।</div>`;
+            return;
+          }
+          box.innerHTML = state.signalHist.map((s) => `
+            <div class="sig-row">
+              <span><b>${esc(s.pair)}</b> · ${esc(s.tf)} · ${esc(s.entry)}</span>
+              <span class="pill ${s.dir === "CALL" ? "ok" : "bad"}">${s.dir} ${s.conf}%</span>
+            </div>
+          `).join("");
+        }
+        renderSignalHistory();
+
+        // AI Chart Analyzer
+        $("#aiFileInput").onchange = (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          state.aiFile = f;
+          const r = new FileReader();
+          r.onload = () => {
+            $("#aiDropLabel").innerHTML = `<img alt="Uploaded chart" src="${r.result}">`;
+          };
+          r.readAsDataURL(f);
+        };
+
+        $("#runAiAnalyzeBtn").onclick = () => {
+          if (!state.aiFile) {
+            alert("আগে একটি চার্ট স্ক্রিনশট আপলোড করুন।");
+            return;
+          }
+          const btn = $("#runAiAnalyzeBtn");
+          const out = $("#aiResultBox");
+          btn.disabled = true;
+          let p = 0;
+          const stages = [
+            "চার্ট পিক্সেল ও ক্যান্ডেল লোড হচ্ছে...",
+            "সাপোর্ট / রেজিস্ট্যান্স জোন শনাক্ত হচ্ছে...",
+            "ট্রেন্ড ভেলোসিটি ও RSI যাচাই চলছে...",
+            "ফাইনাল এন্ট্রি ডিরেকশন প্রস্তুত হচ্ছে..."
+          ];
+          const iv = setInterval(() => {
+            p += 6 + Math.random() * 10;
+            if (p >= 100) {
+              clearInterval(iv);
+              btn.disabled = false;
+              const dir = Math.random() < 0.5 ? "CALL" : "PUT";
+              const conf = Math.round(76 + Math.random() * 18);
+              const entry = hhmm(new Date(Date.now() + 60000));
+              const isCall = dir === "CALL";
+              out.innerHTML = `
+                <div class="sig-dir ${isCall ? "up" : "dn"}">${isCall ? "▲ CALL" : "▼ PUT"}</div>
+                <div style="margin-top:8px;font-weight:700;">${esc(state.aiTf)} · ${esc($("#aiStrategy").value)}</div>
+                <div class="conf-bar"><i style="width:${conf}%"></i></div>
+                <div style="font-size:13px;color:var(--muted);">AI কনফিডেন্স: <b style="color:var(--text)">${conf}%</b> · পরবর্তী এন্ট্রি: <b class="mono" style="color:var(--gold)">${entry}</b></div>
+              `;
+              beep(880);
+              return;
+            }
+            out.innerHTML = `
+              <div class="mono" style="font-size:36px;font-weight:800;color:var(--cyan);">${Math.round(p)}%</div>
+              <div class="conf-bar"><i style="width:${p}%"></i></div>
+              <div style="font-size:13px;color:var(--muted);">${stages[Math.min(3, Math.floor(p / 26))]}</div>
+            `;
+          }, 220);
+        };
+
+        // Future Signal Schedule
+        function buildFutureSignals() {
+          let t = new Date();
+          t.setSeconds(0);
+          state.futureList = [];
+          for (let i = 0; i < 8; i++) {
+            t = new Date(t.getTime() + (5 + Math.floor(Math.random() * 10)) * 60000);
+            const pair = PAIRS[Math.floor(Math.random() * PAIRS.length)];
+            const dir = Math.random() < 0.5 ? "CALL" : "PUT";
+            const conf = Math.round(75 + Math.random() * 18);
+            state.futureList.push({ time: hhmm(t), pair, dir, conf });
+          }
+          $("#futureSignalsList").innerHTML = state.futureList.map((f) => `
+            <div class="sig-row">
+              <span><b class="mono" style="color:var(--cyan)">${f.time}</b> · <b>${esc(f.pair)}</b> · 1M</span>
+              <span class="pill ${f.dir === "CALL" ? "ok" : "bad"}">${f.dir} (${f.conf}%)</span>
+            </div>
+          `).join("");
+        }
+        buildFutureSignals();
+        $("#refreshFutureBtn").onclick = () => { beep(600); buildFutureSignals(); };
+        $("#copyFutureBtn").onclick = async () => {
+          const text = state.futureList.map((f) => `${f.time} | ${f.pair} | ${f.dir} (${f.conf}%)`).join("\n");
+          try {
+            await navigator.clipboard.writeText(text);
+            $("#copyFutureBtn").textContent = "✓ কপি হয়েছে";
+            setTimeout(() => { $("#copyFutureBtn").textContent = "📋 সব কপি করুন"; }, 1400);
+          } catch {}
+        };
+
+        // Risk & Lot Manager
+        function calcRisk() {
+          const bal = Math.max(0, Number($("#rmBalance").value) || 0);
+          const payout = Math.max(50, Math.min(98, Number($("#rmPayout").value) || 85));
+          const risk = Number($("#rmRisk").value) || 2;
+          const sl = Math.max(1, Number($("#rmSl").value) || 20);
+          const amt = bal * (risk / 100);
+          const lot = Math.max(0.01, amt / (sl * 10));
+          const profit = amt * (payout / 100);
+
+          $("#rmRiskLabel").textContent = risk + "%";
+          $("#rmTradeAmt").textContent = "$" + amt.toFixed(2);
+          $("#rmLotSize").textContent = lot.toFixed(2);
+          $("#rmProfitEst").textContent = "$" + profit.toFixed(2);
+
+          const mult = 2.15;
+          let rows = "";
+          let stepAmt = amt;
+          let cumLoss = 0;
+          for (let step = 1; step <= 3; step++) {
+            const winNet = stepAmt * (payout / 100) - cumLoss;
+            rows += `
+              <div class="sig-row">
+                <span><b>Step ${step}</b> (${step === 1 ? "Base Entry" : "MTG Recovery"})</span>
+                <span class="mono"><b>$${stepAmt.toFixed(2)}</b> <small style="color:var(--emerald)">(Net +$${winNet.toFixed(2)})</small></span>
+              </div>
+            `;
+            cumLoss += stepAmt;
+            stepAmt = stepAmt * mult;
+          }
+          $("#mtgStepsBox").innerHTML = rows;
+        }
+        ["#rmBalance", "#rmPayout", "#rmRisk", "#rmSl"].forEach((id) => $(id).addEventListener("input", calcRisk));
+        calcRisk();
+
+        // TWS LIVE AI ENGINE (HTML 2)
+        const twsBtn = $("#twsGenerateBtn");
+        const twsCdBox = $("#twsCooldownBox");
+        const twsCdText = $("#twsCooldownText");
+        const twsProgress = $("#twsProgressBar");
+        const twsOutput = $("#twsOutputBox");
+        const twsTgSw = $("#twsTgSw");
+        const twsTgFields = $("#twsTgFields");
+        const TWS_COOLDOWN = 120;
+        let twsTimer = null;
+
+        const syncTwsTg = () => {
+          const on = localStorage.getItem("tws_tg_on") === "1";
+          twsTgSw.classList.toggle("on", on);
+          twsTgFields.classList.toggle("hidden", !on);
+          $("#twsBotToken").value = localStorage.getItem("tws_bot_token") || "";
+          $("#twsChatId").value = localStorage.getItem("tws_chat_id") || "";
+        };
+        syncTwsTg();
+        twsTgSw.onclick = () => {
+          localStorage.setItem("tws_tg_on", localStorage.getItem("tws_tg_on") === "1" ? "0" : "1");
+          syncTwsTg();
+        };
+        $("#twsBotToken").onchange = (e) => localStorage.setItem("tws_bot_token", e.target.value.trim());
+        $("#twsChatId").onchange = (e) => localStorage.setItem("tws_chat_id", e.target.value.trim());
+
+        function startTwsCooldown(durationMs) {
+          if (twsTimer) clearInterval(twsTimer);
+          const endAt = Date.now() + durationMs;
+          twsBtn.disabled = true;
+          twsBtn.textContent = "⏳ COOLDOWN ACTIVE...";
+          twsCdBox.classList.remove("hidden");
+
+          const tick = () => {
+            const remMs = endAt - Date.now();
+            if (remMs <= 0) {
+              clearInterval(twsTimer);
+              twsTimer = null;
+              localStorage.removeItem("tws_cooldown_end");
+              twsCdBox.classList.add("hidden");
+              twsBtn.disabled = false;
+              twsBtn.textContent = "⚡ GENERATE TWS AI SIGNAL";
+              return;
+            }
+            const sec = Math.ceil(remMs / 1000);
+            const pct = Math.min(100, Math.max(0, ((TWS_COOLDOWN * 1000 - remMs) / (TWS_COOLDOWN * 1000)) * 100));
+            twsCdText.textContent = `পরবর্তী সিগন্যাল: ${sec}s`;
+            twsProgress.style.width = pct.toFixed(1) + "%";
+          };
+          tick();
+          twsTimer = setInterval(tick, 500);
+        }
+
+        const savedTwsEnd = Number(localStorage.getItem("tws_cooldown_end") || "0");
+        if (savedTwsEnd > Date.now()) {
+          startTwsCooldown(savedTwsEnd - Date.now());
+        } else {
+          localStorage.removeItem("tws_cooldown_end");
+        }
+
+        twsBtn.onclick = () => {
+          const market = $("#twsMarketSelect").value;
+          const dir = Math.random() < 0.5 ? "UP" : "DOWN";
+          const isUp = dir === "UP";
+          const now = new Date();
+          const utc6 = new Date(now.getTime() + (now.getTimezoneOffset() * 60000) + (6 * 3600000) + 60000);
+          const pad = (n) => (n < 10 ? "0" + n : "" + n);
+          const timeStr = `${pad(utc6.getHours())}:${pad(utc6.getMinutes())}`;
+          const brandLabel = ($(".js-brand")?.textContent || "APEX QUANTUM STUDIO").trim();
+
+          const sigText = `🌀======= 𝗦𝗜𝗚𝗡𝗔𝗟 =======🌀\n\n Market: ${market}\n Time: ${timeStr} (UTC+06:00)\n Expiry: 1 MINUTE\n Direction: ${dir}\n\nGENERATED BY ${brandLabel}`;
+          twsOutput.textContent = sigText;
+          twsOutput.className = "tws-signal-box " + (isUp ? "up" : "dn");
+          $("#twsMetaTime").textContent = "Generated: " + new Date().toLocaleTimeString();
+          $("#twsMetaDir").textContent = "Direction: " + dir;
+          $("#twsMetaDir").className = isUp ? "up" : "dn";
+          beep(880);
+
+          if (localStorage.getItem("tws_tg_on") === "1") {
+            const token = $("#twsBotToken").value.trim();
+            const chat = $("#twsChatId").value.trim();
+            if (token && chat) {
+              const tgBase = (state.apiConfig?.telegram_api_base || "https://api.telegram.org").replace(/\/+$/, "");
+              fetch(`${tgBase}/bot${token}/sendMessage`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ chat_id: chat, text: sigText })
+              }).catch(() => {});
+            }
+          }
+
+          const endAt = Date.now() + TWS_COOLDOWN * 1000;
+          localStorage.setItem("tws_cooldown_end", String(endAt));
+          startTwsCooldown(TWS_COOLDOWN * 1000);
+        };
+
+        $("#twsCopyBtn").onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(twsOutput.textContent);
+            $("#twsCopyBtn").textContent = "✓ কপি হয়েছে";
+            setTimeout(() => { $("#twsCopyBtn").textContent = "📋 কপি করুন"; }, 1300);
+          } catch {}
+        };
+      }
+
+      // =========================================================================
+      // 6. ENTER UNIFIED STUDIO WORKSPACE
+      // =========================================================================
+      const NATIVE_DEFS = [
+        { slug: "live-signal", name: "Live Signal Terminal", subtitle: "ইন্টারঅ্যাক্টিভ ক্যান্ডেল চার্ট, লাইভ বাই/সেল সিগন্যাল ও টেলিগ্রাম অ্যালার্ট", icon: "📡" },
+        { slug: "ai-analyzer", name: "AI Chart Analyzer", subtitle: "চার্ট স্ক্রিনশট আপলোড করে মাল্টি-স্ট্র্যাটেজি প্যাটার্ন বিশ্লেষণ", icon: "🧠" },
+        { slug: "future-signals", name: "Future Signals", subtitle: "আগামী এন্ট্রি টাইম অনুযায়ী ফিউচার সিগন্যাল তালিকা", icon: "🕒" },
+        { slug: "risk-manager", name: "Risk & Lot Manager", subtitle: "ক্যাপিটাল সুরক্ষা, লট সাইজ ও ৩-স্টেপ রিকভারি ক্যালকুলেটর", icon: "🛡" },
+        { slug: "tws-live-ai", name: "TWS Live AI", subtitle: "২৩টি OTC/Forex মার্কেট · ১২০ সেকেন্ড কুলডাউন ও Telegram অটো সিগন্যাল", icon: "⚡" }
+      ];
+
+      function switchStudioView(slug) {
+        state.activeView = slug;
+        if (!slug.startsWith("remote:")) state.activeRemoteSlug = "";
+        $$("#studioNav button").forEach((b) => b.classList.toggle("active", b.dataset.view === slug));
+        const viewId = slug.startsWith("remote:") ? "view-remote-player" : "view-" + slug;
+        $$(".studio-view").forEach((v) => v.classList.toggle("hidden", v.id !== viewId));
+        if (slug === "live-signal") {
+          setTimeout(() => drawLiveChart($("#liveChartCanvas")), 40);
+        }
+      }
+
+      function openRemotePlayer(mod) {
+        state.activeRemoteSlug = mod.slug;
+        switchStudioView("remote:" + mod.slug);
+        $("#playerTitle").textContent = mod.name;
+        $("#playerSubtitle").textContent = mod.subtitle || mod.url;
+        $("#playerHintText").textContent = mod.hint || "সরাসরি স্টুডিওর ভেতর থেকেই এই AI ব্যবহার করুন।";
+        $("#playerExternalBtn").href = mod.url;
+
+        const passBar = $("#playerPassBar");
+        const passMask = $("#playerPassMask");
+        const toggleBtn = $("#playerPassToggleBtn");
+        const copyBtn = $("#playerPassCopyBtn");
+        if (mod.access_password) {
+          passBar.classList.remove("hidden");
+          passMask.textContent = "••••••";
+          passMask.dataset.hidden = "1";
+          toggleBtn.textContent = "দেখুন";
+          toggleBtn.onclick = () => {
+            const hid = passMask.dataset.hidden === "1";
+            passMask.textContent = hid ? mod.access_password : "••••••";
+            passMask.dataset.hidden = hid ? "0" : "1";
+            toggleBtn.textContent = hid ? "লুকান" : "দেখুন";
+          };
+          copyBtn.onclick = async () => {
+            try {
+              await navigator.clipboard.writeText(mod.access_password);
+              copyBtn.textContent = "✓ কপি হয়েছে";
+              setTimeout(() => { copyBtn.textContent = "কপি"; }, 1300);
+            } catch {}
+          };
+        } else {
+          passBar.classList.add("hidden");
+        }
+
+        const frame = $("#remoteAiFrame");
+        if (frame.getAttribute("src") !== mod.url) {
+          frame.src = mod.url;
+        }
+        $("#playerReloadBtn").onclick = () => {
+          frame.src = mod.url;
+        };
+        $("#playerFullscreenBtn").onclick = () => {
+          const shell = $("#remotePlayerShell");
+          shell.classList.toggle("fullscreen");
+          $("#playerFullscreenBtn").textContent = shell.classList.contains("fullscreen") ? "✕ স্বাভাবিক সাইজ" : "⛶ ফুলস্ক্রিন";
+        };
+      }
+
+      async function enterStudio(meData) {
+        stopTimers();
+        const modRes = await api("/api/modules");
+        if (!modRes.ok) {
+          enterOrderView(meData);
+          return;
+        }
+        state.modules = modRes.data.modules || [];
+        state.customApis = modRes.data.custom_apis || [];
+        state.apiConfig = meData.api_config || state.apiConfig;
+        showSection("studio");
+
+        $("#studioUserLabel").textContent = `${meData.user.full_name} (@${meData.user.username})`;
+        $("#expiryDateStat").textContent = formatDate(meData.user.access_expires_at);
+
+        const noticeBox = $("#studioNoticeBox");
+        if (meData.studio_notice) showAlert(noticeBox, "📢 " + meData.studio_notice, "ok");
+        else hideAlert(noticeBox);
+
+        const enabledMap = new Map(state.modules.map((m) => [m.slug, m]));
+        const hasNativeInDb = state.modules.some((m) => m.kind === "native");
+        const activeTools = hasNativeInDb
+          ? NATIVE_DEFS.filter((d) => enabledMap.has(d.slug)).map((d) => ({ ...d, ...enabledMap.get(d.slug) }))
+          : NATIVE_DEFS;
+
+        const remoteTools = state.modules.filter((m) => m.kind === "remote");
+        const apiEmbeds = state.customApis.map((a) => ({
+          slug: "api-" + a.id,
+          name: a.name,
+          subtitle: `${a.method} API · ${a.description || a.url}`,
+          url: a.url,
+          access_password: a.api_key || "",
+          hint: a.description || "অ্যাডমিন অনুমোদিত কাস্টম API",
+          is_api: true,
+          method: a.method
+        }));
+        const allVaultTools = [...remoteTools, ...apiEmbeds];
+        $("#moduleCountStat").textContent = `${activeTools.length + allVaultTools.length} AI Active`;
+
+        // Build top studio nav (All 5+ AI Engines right inside the website!)
+        const nav = $("#studioNav");
+        nav.innerHTML = "";
+        const addNav = (slug, label, icon, onClick) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.dataset.view = slug;
+          b.innerHTML = `<span>${icon}</span><span>${esc(label)}</span>`;
+          b.onclick = onClick || (() => switchStudioView(slug));
+          nav.appendChild(b);
+        };
+        addNav("home", "Overview", "⌂");
+        activeTools.forEach((t) => addNav(t.slug, t.name, t.icon));
+        remoteTools.forEach((m) => addNav("remote:" + m.slug, m.name, "🤖", () => openRemotePlayer(m)));
+
+        // Build Overview Launch Cards (HTML 1 + HTML 2)
+        const grid = $("#homeToolsGrid");
+        grid.innerHTML = activeTools.map((t) => `
+          <button class="tool-card" type="button" data-go="${esc(t.slug)}">
+            <div style="font-size:26px;">${t.icon}</div>
+            <b>${esc(t.name)}</b>
+            <small>${esc(t.subtitle)}</small>
+            <span class="tool-tag">● BUILT-IN STUDIO AI →</span>
+          </button>
+        `).join("");
+        grid.querySelectorAll("[data-go]").forEach((b) => {
+          b.onclick = () => switchStudioView(b.dataset.go);
+        });
+
+        // Embedded Web AI Terminals + Custom APIs (Play inside Studio + Show Password/Key & Time!)
+        const vaultCard = $("#externalVaultCard");
+        const vaultGrid = $("#externalVaultGrid");
+        if (allVaultTools.length) {
+          vaultCard.classList.remove("hidden");
+          vaultGrid.innerHTML = allVaultTools.map((m) => `
+            <div class="tool-card" style="cursor:default;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <b style="margin:0;">${m.is_api ? "🔌" : "🤖"} ${esc(m.name)}</b>
+                <div style="display:flex;gap:6px;">
+                  ${(!m.is_api || m.method === "EMBED") ? `<button class="btn sm primary js-vplay" data-slug="${esc(m.slug)}" type="button">▶ এখানেই প্লে করুন</button>` : `<button class="btn sm primary js-vcopy-url" data-u="${esc(m.url)}" type="button">📋 API কপি</button>`}
+                  <a class="btn sm" target="_blank" rel="noopener" href="${esc(m.url)}" title="নতুন ট্যাবে খুলুন">↗</a>
+                </div>
+              </div>
+              <small style="margin-top:6px;">${esc(m.subtitle)}</small>
+              ${m.hint ? `<div style="font-size:11.5px;color:var(--cyan);margin-top:6px;">${esc(m.hint)}</div>` : ""}
+              ${m.access_password ? `
+                <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(245,185,66,0.08);border:1px solid rgba(245,185,66,0.28);">
+                  <span class="mono" style="font-size:12px;color:var(--gold);">${m.is_api ? "Key:" : "Pass:"} <b class="js-vpwd" data-hidden="1">••••••</b></span>
+                  <div style="display:flex;gap:6px;">
+                    <button class="btn sm js-vtoggle" data-p="${esc(m.access_password)}" type="button">দেখুন</button>
+                    <button class="btn sm js-vcopy" data-p="${esc(m.access_password)}" type="button">কপি</button>
+                  </div>
+                </div>
+              ` : `<div style="margin-top:10px;"><span class="pill ok">পাসওয়ার্ড ছাড়াই সরাসরি চলবে</span></div>`}
+            </div>
+          `).join("");
+
+          vaultGrid.querySelectorAll(".js-vplay").forEach((b) => {
+            b.onclick = () => {
+              const mod = allVaultTools.find((x) => x.slug === b.dataset.slug);
+              if (mod) openRemotePlayer(mod);
+            };
+          });
+          vaultGrid.querySelectorAll(".js-vcopy-url").forEach((b) => {
+            b.onclick = async () => {
+              try {
+                await navigator.clipboard.writeText(b.dataset.u);
+                b.textContent = "✓ কপি হয়েছে";
+                setTimeout(() => { b.textContent = "📋 API কপি"; }, 1200);
+              } catch {}
+            };
+          });
+          vaultGrid.querySelectorAll(".js-vtoggle").forEach((b) => {
+            b.onclick = () => {
+              const span = b.closest("div").parentElement.querySelector(".js-vpwd");
+              const hid = span.dataset.hidden === "1";
+              span.textContent = hid ? b.dataset.p : "••••••";
+              span.dataset.hidden = hid ? "0" : "1";
+              b.textContent = hid ? "লুকান" : "দেখুন";
+            };
+          });
+          vaultGrid.querySelectorAll(".js-vcopy").forEach((b) => {
+            b.onclick = async () => {
+              try {
+                await navigator.clipboard.writeText(b.dataset.p);
+                b.textContent = "✓";
+                setTimeout(() => { b.textContent = "কপি"; }, 1200);
+              } catch {}
+            };
+          });
+        } else {
+          vaultCard.classList.add("hidden");
+        }
+
+        switchStudioView("home");
+        maybeShowPopup("post", meData.popup_post);
+
+        // Server-synced countdown & revocation guard
+        const updateTimer = async () => {
+          const serverNow = Date.now() + state.serverOffsetMs;
+          const rem = meData.user.access_expires_at - serverNow;
+          if (rem <= 0) {
+            stopTimers();
+            $("#remoteAiFrame").src = "about:blank";
+            await bootstrap();
+            return;
+          }
+          const txt = "বাকি: " + formatDuration(rem);
+          $("#countdownText").textContent = txt;
+          const pPill = $("#playerTimePill");
+          if (pPill) pPill.textContent = txt;
+          const vBadge = $("#vaultTimeBadge");
+          if (vBadge) vBadge.textContent = txt;
+        };
+        updateTimer();
+        state.countdownTimer = setInterval(updateTimer, 1000);
+        state.pollTimer = setInterval(async () => {
+          const check = await api("/api/me");
+          if (!check.ok || !check.data.user.has_active_access) {
+            stopTimers();
+            $("#remoteAiFrame").src = "about:blank";
+            await bootstrap();
+          } else {
+            state.serverOffsetMs = check.data.server_now - Date.now();
+            meData.user.access_expires_at = check.data.user.access_expires_at;
+            state.paymentInfo = check.data.payment_info || state.paymentInfo;
+            state.apiConfig = check.data.api_config || state.apiConfig;
+            $("#expiryDateStat").textContent = formatDate(meData.user.access_expires_at);
+            maybeShowPopup("post", check.data.popup_post);
+          }
+        }, 15000);
+      }
+
+      // =========================================================================
+      // 7. ENTER ORDER VIEW
+      // =========================================================================
+      function enterOrderView(meData) {
+        stopTimers();
+        showSection("order");
+        $("#orderUserName").textContent = meData.user.full_name;
+        $("#orderUserHandle").textContent = "@" + meData.user.username;
+        $("#oTelegram").value = $("#oTelegram").value || meData.user.telegram_username || "";
+
+        const statusPill = $("#accessStatusPill");
+        if (meData.user.is_banned) {
+          statusPill.className = "pill bad";
+          statusPill.textContent = "অ্যাকাউন্ট ব্লক করা হয়েছে";
+        } else if (meData.user.access_expires_at > 0) {
+          statusPill.className = "pill warn";
+          statusPill.textContent = "এক্সেসের মেয়াদ শেষ";
+        } else {
+          statusPill.className = "pill warn";
+          statusPill.textContent = "এক্সেস অ্যাক্টিভ নেই";
+        }
+
+        const noticeBox = $("#orderNoticeBox");
+        if (meData.studio_notice) showAlert(noticeBox, "📢 " + meData.studio_notice, "ok");
+        else hideAlert(noticeBox);
+
+        const pNote = $("#priceNoteBox");
+        if (meData.price_note) {
+          pNote.textContent = meData.price_note;
+          pNote.classList.remove("hidden");
+        } else pNote.classList.add("hidden");
+
+        const tgBtn = $("#contactAdminTgBtn");
+        if (meData.admin_telegram) {
+          tgBtn.href = tgLink(meData.admin_telegram);
+          tgBtn.classList.remove("hidden");
+        } else tgBtn.classList.add("hidden");
+
+        if (!state.selectedPlanId && state.plans.length) state.selectedPlanId = state.plans[0].id;
+        const drawOrderPlans = () => renderPlans($("#plansContainer"), state.plans, state.selectedPlanId, (id) => {
+          state.selectedPlanId = id;
+          drawOrderPlans();
+        });
+        drawOrderPlans();
+        renderPayDetailBox($("#orderPayDetailBox"), $("#orderPayInputs"), state.orderMethod, state.paymentInfo);
+        renderOrdersHistory(meData.orders);
+        maybeShowPopup("post", meData.popup_post);
+
+        state.pollTimer = setInterval(async () => {
+          const check = await api("/api/me");
+          if (!check.ok) return;
+          state.serverOffsetMs = check.data.server_now - Date.now();
+          state.user = check.data.user;
+          state.plans = check.data.plans || [];
+          state.orders = check.data.orders || [];
+          state.paymentInfo = check.data.payment_info || state.paymentInfo;
+          if (check.data.user.has_active_access) {
+            await enterStudio(check.data);
+          } else {
+            renderPayDetailBox($("#orderPayDetailBox"), $("#orderPayInputs"), state.orderMethod, state.paymentInfo);
+            renderOrdersHistory(state.orders);
+            maybeShowPopup("post", check.data.popup_post);
+          }
+        }, 5000);
+      }
+
+      // =========================================================================
+      // 8. BOOTSTRAP & FORM HANDLERS
+      // =========================================================================
+      async function bootstrap(justLoggedIn = false) {
+        try {
+          const pub = await api("/api/public-config");
+          if (pub.ok) {
+            setBrand(pub.data.brand_name);
+            state.plans = pub.data.plans || [];
+            renderPublicPreview(state.plans, pub.data.price_note);
+          }
+
+          const me = await api("/api/me");
+          if (!me.ok) {
+            stopTimers();
+            showSection("auth");
+            if (pub.ok && pub.data.popup_pre) {
+              maybeShowPopup("pre", pub.data.popup_pre);
+            }
+            if (me.status === 0 && window.location.protocol === "file:") {
+              showAlert($("#authAlert"), "সার্ভারের মাধ্যমে ওপেন করুন: http://127.0.0.1:3000");
+            }
+            return;
+          }
+          state.serverOffsetMs = me.data.server_now - Date.now();
+          state.user = me.data.user;
+          state.plans = me.data.plans || [];
+          state.orders = me.data.orders || [];
+          state.paymentInfo = me.data.payment_info || state.paymentInfo;
+          setBrand(me.data.brand_name);
+
+          if (justLoggedIn && me.data.popup_post) {
+            sessionStorage.removeItem(`aq_popup_post_${me.data.popup_post.version || "1"}`);
+          }
+
+          if (me.data.user.has_active_access) {
+            await enterStudio(me.data);
+          } else {
+            enterOrderView(me.data);
+          }
+        } catch {
+          stopTimers();
+          showSection("auth");
+        }
+      }
+
+      $("#tabLoginBtn").onclick = () => {
+        $("#tabLoginBtn").classList.add("active");
+        $("#tabRegBtn").classList.remove("active");
+        $("#loginForm").classList.remove("hidden");
+        $("#regForm").classList.add("hidden");
+        hideAlert($("#authAlert"));
+      };
+      $("#tabRegBtn").onclick = () => {
+        $("#tabRegBtn").classList.add("active");
+        $("#tabLoginBtn").classList.remove("active");
+        $("#regForm").classList.remove("hidden");
+        $("#loginForm").classList.add("hidden");
+        hideAlert($("#authAlert"));
+      };
+
+      $("#loginForm").onsubmit = async (e) => {
+        e.preventDefault();
+        hideAlert($("#authAlert"));
+        const btn = $("#loginSubmitBtn");
+        btn.disabled = true;
+        const res = await api("/api/login", {
+          method: "POST",
+          body: JSON.stringify({ username: $("#lUsername").value.trim(), password: $("#lPassword").value })
+        });
+        btn.disabled = false;
+        if (!res.ok) {
+          showAlert($("#authAlert"), res.data.error || "লগইন ব্যর্থ হয়েছে");
+          return;
+        }
+        $("#lPassword").value = "";
+        await bootstrap(true);
+      };
+
+      $("#regForm").onsubmit = async (e) => {
+        e.preventDefault();
+        hideAlert($("#authAlert"));
+        const btn = $("#regSubmitBtn");
+        btn.disabled = true;
+        const res = await api("/api/register", {
+          method: "POST",
+          body: JSON.stringify({
+            full_name: $("#rFullName").value.trim(),
+            username: $("#rUsername").value.trim(),
+            telegram_username: $("#rTelegram").value.trim(),
+            password: $("#rPassword").value
+          })
+        });
+        btn.disabled = false;
+        if (!res.ok) {
+          showAlert($("#authAlert"), res.data.error || "অ্যাকাউন্ট তৈরি ব্যর্থ হয়েছে");
+          return;
+        }
+        $("#rPassword").value = "";
+        await bootstrap(true);
+      };
+
+      setupPaySelector("#orderPayMethods", "#orderPayDetailBox", "#orderPayInputs", () => state.orderMethod, (m) => { state.orderMethod = m; });
+      setupPaySelector("#renewPayMethods", "#renewPayDetailBox", "#renewPayInputs", () => state.renewMethod, (m) => { state.renewMethod = m; });
+
+      $("#orderForm").onsubmit = async (e) => {
+        e.preventDefault();
+        hideAlert($("#orderAlert"));
+        if (!state.orderMethod) {
+          showAlert($("#orderAlert"), "অনুগ্রহ করে আগে একটি পেমেন্ট মাধ্যম (bKash / Nagad / Telegram) সিলেক্ট করুন।");
+          return;
+        }
+        const btn = $("#submitOrderBtn");
+        btn.disabled = true;
+        const res = await api("/api/orders", {
+          method: "POST",
+          body: JSON.stringify({
+            plan_id: state.selectedPlanId,
+            payment_method: state.orderMethod,
+            payment_number: $("#oPayNumber").value.trim(),
+            transaction_id: $("#oTrxId").value.trim(),
+            telegram_username: $("#oTelegram").value.trim(),
+            user_count: $("#oUserCount").value.trim(),
+            note: $("#oNote").value.trim()
+          })
+        });
+        btn.disabled = false;
+        if (!res.ok) {
+          showAlert($("#orderAlert"), res.data.error || "অর্ডার পাঠানো যায়নি");
+          return;
+        }
+        $("#oTrxId").value = "";
+        $("#oNote").value = "";
+        showAlert($("#orderAlert"), "✓ আপনার অর্ডার ও পেমেন্ট তথ্য অ্যাডমিনের কাছে পাঠানো হয়েছে!", "ok");
+        const me = await api("/api/me");
+        if (me.ok) renderOrdersHistory(me.data.orders);
+      };
+
+      $("#openRenewModalBtn").onclick = () => {
+        hideAlert($("#renewAlert"));
+        if (!state.selectedRenewPlanId && state.plans.length) state.selectedRenewPlanId = state.plans[0].id;
+        const drawRenew = () => renderPlans($("#renewPlansContainer"), state.plans, state.selectedRenewPlanId, (id) => {
+          state.selectedRenewPlanId = id;
+          drawRenew();
+        });
+        drawRenew();
+        renderPayDetailBox($("#renewPayDetailBox"), $("#renewPayInputs"), state.renewMethod, state.paymentInfo);
+        $("#r2Telegram").value = state.user?.telegram_username || "";
+        $("#renewModal").classList.remove("hidden");
+      };
+      $("#closeRenewBtn").onclick = () => $("#renewModal").classList.add("hidden");
+
+      $("#renewForm").onsubmit = async (e) => {
+        e.preventDefault();
+        if (!state.renewMethod) {
+          showAlert($("#renewAlert"), "অনুগ্রহ করে আগে একটি পেমেন্ট মাধ্যম সিলেক্ট করুন।");
+          return;
+        }
+        const res = await api("/api/orders", {
+          method: "POST",
+          body: JSON.stringify({
+            plan_id: state.selectedRenewPlanId,
+            payment_method: state.renewMethod,
+            payment_number: $("#r2PayNumber").value.trim(),
+            transaction_id: $("#r2TrxId").value.trim(),
+            telegram_username: $("#r2Telegram").value.trim(),
+            user_count: $("#r2UserCount").value.trim(),
+            note: $("#r2Note").value.trim()
+          })
+        });
+        if (!res.ok) {
+          showAlert($("#renewAlert"), res.data.error || "অর্ডার ব্যর্থ হয়েছে");
+          return;
+        }
+        $("#r2TrxId").value = "";
+        $("#r2Note").value = "";
+        showAlert($("#renewAlert"), "✓ রিনিউ অর্ডার অ্যাডমিন প্যানেলে পাঠানো হয়েছে!", "ok");
+      };
+
+      async function logout() {
+        stopTimers();
+        $("#remoteAiFrame").src = "about:blank";
+        state.orderMethod = "";
+        state.renewMethod = "";
+        $$("#orderPayMethods .pay-opt, #renewPayMethods .pay-opt").forEach((b) => b.classList.remove("active"));
+        await api("/api/logout", { method: "POST" });
+        await bootstrap();
+      }
+      $("#orderLogoutBtn").onclick = logout;
+      $("#studioLogoutBtn").onclick = logout;
+
+      initTradingBackground();
+      initNativeTools();
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>

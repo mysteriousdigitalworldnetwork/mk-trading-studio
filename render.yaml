@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: apex-quantum-studio
+    runtime: node
+    plan: free
+    buildCommand: npm --version
+    startCommand: node server.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.16.0"
+      - key: SINGLE_PORT
+        value: "1"
+      - key: ADMIN_PATH
+        value: "/admin"
+      - key: DATA_DIR
+        value: "./data"
